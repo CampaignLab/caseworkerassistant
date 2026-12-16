@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/image-description.schema.json",
+  "type": "object",
+  "required": [
+    "kind",
+    "pictured",
+    "realPeople"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "make",
+        "find"
+      ]
+    },
+    "pictured": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "style": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "textOnImage": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "aspect": {
+      "enum": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5"
+      ]
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "find"
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "then": {
+    "not": {
+      "required": [
+        "style"
+      ]
+    }
+  },
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "card",
+        "photograph"
+      ]
+    }
+  }
+}

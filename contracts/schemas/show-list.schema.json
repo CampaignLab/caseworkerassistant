@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/show-list.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "at",
+    "workers",
+    "shows"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "show-list/0.6.0",
+        "show-list/0.7.0",
+        "show-list/0.9.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "workers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "worker",
+          "catalogueAt",
+          "lastSeenAt"
+        ],
+        "properties": {
+          "worker": {
+            "$ref": "common.schema.json#/$defs/worker"
+          },
+          "catalogueAt": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "lastSeenAt": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/listedShow"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "show-list/0.6.0",
+              "show-list/0.7.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "handTasks"
+                ]
+              },
+              "properties": {
+                "show": {
+                  "type": "object",
+                  "not": {
+                    "required": [
+                      "handTasks"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "if": {
+    "properties": {
+      "format": {
+        "const": "show-list/0.6.0"
+      }
+    },
+    "required": [
+      "format"
+    ]
+  },
+  "then": {
+    "properties": {
+      "shows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "show": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "choices"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "pricing"
+                    ]
+                  }
+                ]
+              },
+              "properties": {
+                "preset": {
+                  "type": "object",
+                  "not": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "renderersByComponent"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "renderersByOutput"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "listedShow": {
+      "type": "object",
+      "required": [
+        "show",
+        "workers",
+        "state"
+      ],
+      "properties": {
+        "show": {
+          "$ref": "show-catalogue.schema.json#/$defs/show"
+        },
+        "workers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "state": {
+          "enum": [
+            "ready-checked",
+            "ready-not-checked",
+            "being-prepared",
+            "failed",
+            "not-made"
+          ]
+        },
+        "run": {
+          "type": "object",
+          "required": [
+            "runId",
+            "frozenAt"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "frozenAt": {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            },
+            "stakeholder": {
+              "$ref": "common.schema.json#/$defs/stakeholder"
+            },
+            "cost": {
+              "$ref": "common.schema.json#/$defs/money"
+            },
+            "checked": {
+              "type": "object",
+              "required": [
+                "by",
+                "at"
+              ],
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "$ref": "common.schema.json#/$defs/timestamp"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "job": {
+          "type": "object",
+          "required": [
+            "jobId",
+            "state"
+          ],
+          "properties": {
+            "jobId": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "state": {
+              "$ref": "preparation-job.schema.json#/$defs/state"
+            }
+          },
+          "additionalProperties": false
+        },
+        "handTasks": {
+          "$ref": "hand-task-list.schema.json#/$defs/counts"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ready-checked"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "type": "object",
+                "required": [
+                  "checked"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ready-not-checked"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "checked"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "being-prepared"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "job"
+            ],
+            "properties": {
+              "job": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "queued",
+                      "claimed",
+                      "preparing",
+                      "uploading"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "job"
+            ],
+            "not": {
+              "required": [
+                "run"
+              ]
+            },
+            "properties": {
+              "job": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "const": "failed"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "not-made"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "run"
+                  ]
+                },
+                {
+                  "required": [
+                    "job"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

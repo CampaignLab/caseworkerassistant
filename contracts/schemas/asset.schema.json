@@ -1,0 +1,709 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/asset.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "mediaType",
+    "fidelity",
+    "origin",
+    "rights"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "mediaType": {
+      "$ref": "common.schema.json#/$defs/mediaType"
+    },
+    "fidelity": {
+      "$ref": "common.schema.json#/$defs/fidelity"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "contentType"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+        },
+        "contentType": {
+          "type": "string",
+          "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "origin": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "describedBy",
+            "renderedBy",
+            "description"
+          ],
+          "properties": {
+            "kind": {
+              "const": "rendered"
+            },
+            "describedBy": {
+              "$ref": "common.schema.json#/$defs/actor"
+            },
+            "renderedBy": {
+              "$ref": "common.schema.json#/$defs/actor"
+            },
+            "description": {
+              "$ref": "#/$defs/description"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "foundBy",
+            "source",
+            "check"
+          ],
+          "properties": {
+            "kind": {
+              "const": "found"
+            },
+            "foundBy": {
+              "$ref": "common.schema.json#/$defs/actor"
+            },
+            "source": {
+              "type": "object",
+              "$ref": "common.schema.json#/$defs/source",
+              "required": [
+                "url"
+              ]
+            },
+            "check": {
+              "$ref": "common.schema.json#/$defs/check"
+            },
+            "description": {
+              "$ref": "#/$defs/description"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "uploadedBy"
+          ],
+          "properties": {
+            "kind": {
+              "const": "uploaded"
+            },
+            "uploadedBy": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/actor"
+                }
+              ],
+              "properties": {
+                "kind": {
+                  "const": "person"
+                }
+              }
+            },
+            "source": {
+              "type": "object",
+              "$ref": "common.schema.json#/$defs/source",
+              "required": [
+                "url"
+              ]
+            },
+            "description": {
+              "$ref": "#/$defs/description"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "writtenBy",
+            "description"
+          ],
+          "properties": {
+            "kind": {
+              "const": "written"
+            },
+            "writtenBy": {
+              "$ref": "common.schema.json#/$defs/actor"
+            },
+            "description": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/description"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "format": {
+                      "const": "slide-description/0.24.0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "standsFor"
+          ],
+          "properties": {
+            "kind": {
+              "const": "placeholder"
+            },
+            "standsFor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "madeBy": {
+              "$ref": "common.schema.json#/$defs/actor"
+            },
+            "description": {
+              "$ref": "#/$defs/description"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "depictsRealPeople": {
+      "type": "boolean"
+    },
+    "byHand": {
+      "type": "object",
+      "required": [
+        "task",
+        "madeBy",
+        "operator",
+        "at",
+        "made"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "madeBy": {
+          "const": "Campaign Lab"
+        },
+        "operator": {
+          "$ref": "preparation-job.schema.json#/$defs/operator"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "made": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "file",
+              "description"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "rights": {
+      "type": "object",
+      "required": [
+        "basis"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "generated",
+            "licensed",
+            "permission",
+            "public-source",
+            "unknown"
+          ]
+        },
+        "licence": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "licensed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "licence"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "enum": [
+                      "video-description/0.2.0",
+                      "video-description/0.13.0",
+                      "video-description/0.23.0",
+                      "video-description/0.32.0"
+                    ]
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-video"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "image-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-image"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "enum": [
+                      "social-post-description/0.2.0",
+                      "social-post-description/0.3.0"
+                    ]
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-social-post"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "document-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-document"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "sms-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-sms"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "email-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-email"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "whatsapp-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-whatsapp"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "push-notification-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-push-notification"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "scripted-call-description/0.2.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-scripted-call"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "audio-description/0.8.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-audio"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "infographic-description/0.11.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-infographic"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "const": "slide-description/0.24.0"
+                  }
+                },
+                "required": [
+                  "format"
+                ]
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "$ref": "descriptions/description.schema.json#/$defs/is-slide"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mediaType": {
+            "const": "slide"
+          }
+        },
+        "required": [
+          "mediaType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "origin": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "written"
+              }
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "file"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "file"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "description": {
+      "type": "object",
+      "$ref": "descriptions/description.schema.json",
+      "unevaluatedProperties": false
+    }
+  }
+}

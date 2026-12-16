@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/author-report.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "jobId",
+    "step",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "author-report/0.21.0",
+        "author-report/0.36.0",
+        "author-report/0.38.0",
+        "author-report/0.43.0"
+      ]
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "step": {
+      "enum": [
+        "suggest",
+        "draft"
+      ]
+    },
+    "state": {
+      "enum": [
+        "writing",
+        "ready",
+        "failed"
+      ]
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "place": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mp": {
+          "type": "object",
+          "required": [
+            "name",
+            "party"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "party": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "outlets": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "how": {
+          "$ref": "common.schema.json#/$defs/placeHow"
+        },
+        "asked": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "story"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "story": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 3000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "draft": {
+      "type": "object",
+      "required": [
+        "version",
+        "scenario",
+        "settings"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "script-version.schema.json"
+        },
+        "scenario": {
+          "type": "object"
+        },
+        "settings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "settings"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^settings/[a-z0-9][a-z0-9._-]{0,120}\\.json$"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "settings": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "report": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "additionalProperties": false
+    },
+    "progress": {
+      "$ref": "common.schema.json#/$defs/authorProgress"
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "$ref": "common.schema.json#/$defs/authorChange"
+      }
+    },
+    "idea": {
+      "type": "object",
+      "required": [
+        "title",
+        "story"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "story": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "additionalProperties": false
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    },
+    "places": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "why": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          },
+          "step": {
+            "const": "suggest"
+          }
+        },
+        "required": [
+          "state",
+          "step"
+        ]
+      },
+      "then": {
+        "required": [
+          "ideas"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          },
+          "step": {
+            "const": "draft"
+          }
+        },
+        "required": [
+          "state",
+          "step"
+        ]
+      },
+      "then": {
+        "required": [
+          "draft"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {},
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "ideas"
+              ]
+            },
+            {
+              "required": [
+                "draft"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "suggest"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "draft"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "ideas"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "progress"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "writing"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "changes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "step": {
+            "const": "draft"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "idea"
+        ]
+      },
+      "then": {
+        "properties": {
+          "step": {
+            "const": "draft"
+          },
+          "state": {
+            "const": "ready"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "author-report/0.21.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "progress"
+              ]
+            },
+            {
+              "required": [
+                "changes"
+              ]
+            },
+            {
+              "required": [
+                "idea"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-report/0.21.0",
+              "author-report/0.36.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "place"
+              ],
+              "properties": {
+                "place": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "how"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "asked"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "progress"
+              ],
+              "properties": {
+                "progress": {
+                  "type": "object",
+                  "required": [
+                    "place"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-report/0.38.0",
+              "author-report/0.43.0"
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "place"
+        ]
+      },
+      "then": {
+        "properties": {
+          "place": {
+            "type": "object",
+            "required": [
+              "how"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "places"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "step": {
+            "const": "draft"
+          },
+          "state": {
+            "const": "failed"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "const": "place-needed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-report/0.21.0",
+              "author-report/0.36.0",
+              "author-report/0.38.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "places"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "changes"
+              ],
+              "properties": {
+                "changes": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "stage"
+                    ],
+                    "properties": {
+                      "stage": {
+                        "const": "call"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "place"
+              ],
+              "properties": {
+                "place": {
+                  "type": "object",
+                  "required": [
+                    "how"
+                  ],
+                  "properties": {
+                    "how": {
+                      "const": "given"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "progress"
+              ],
+              "properties": {
+                "progress": {
+                  "type": "object",
+                  "required": [
+                    "place"
+                  ],
+                  "properties": {
+                    "place": {
+                      "type": "object",
+                      "required": [
+                        "how"
+                      ],
+                      "properties": {
+                        "how": {
+                          "const": "given"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

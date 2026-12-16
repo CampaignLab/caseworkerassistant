@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/direction.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "runId",
+    "madeBy",
+    "madeAt",
+    "holds",
+    "leads",
+    "phoneBreathMs",
+    "beatMinMs",
+    "lines",
+    "quiet",
+    "notes"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "direction/0.1.0",
+        "direction/0.2.0"
+      ]
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "madeBy": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "implementation"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "implementation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "additionalProperties": false
+    },
+    "madeAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "holds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600000
+      }
+    },
+    "leads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600000
+      }
+    },
+    "phoneBreathMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600000
+    },
+    "beatMinMs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600000
+      }
+    },
+    "lines": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "with",
+          "offsetMs"
+        ],
+        "properties": {
+          "with": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "offsetMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "quiet": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "moves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "beat",
+          "before"
+        ],
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "before": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "keep": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "lineText": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "slates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "together": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "assets",
+          "holdMs"
+        ],
+        "properties": {
+          "assets": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "holdMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fill": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "showcase": {
+      "type": "object",
+      "required": [
+        "afterMs",
+        "minCardMs"
+      ],
+      "properties": {
+        "afterMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "minCardMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      },
+      "additionalProperties": false
+    },
+    "durations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "ms",
+          "from"
+        ],
+        "properties": {
+          "ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 60000
+          },
+          "from": {
+            "$ref": "common.schema.json#/$defs/durationSource"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "mediaMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "beat",
+          "change",
+          "reason",
+          "applied"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "beat": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "change": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "applied": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "direction/0.1.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "durations"
+          ]
+        }
+      }
+    }
+  ]
+}

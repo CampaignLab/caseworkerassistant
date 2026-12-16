@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/run-draft.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "jobId",
+    "runId",
+    "revision",
+    "at",
+    "scenario",
+    "settings",
+    "dossiers",
+    "facts",
+    "exposureNotes",
+    "substitutes",
+    "events",
+    "assets",
+    "coming",
+    "files",
+    "cueSheet"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "run-draft/0.27.0",
+        "run-draft/0.37.0"
+      ]
+    },
+    "contractsVersion": {
+      "$ref": "run-manifest.schema.json#/properties/contractsVersion"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "title": {
+      "$ref": "run-manifest.schema.json#/properties/title"
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "settings": {
+      "$ref": "run-manifest.schema.json#/properties/settings"
+    },
+    "dossiers": {
+      "$ref": "run-manifest.schema.json#/properties/dossiers"
+    },
+    "facts": {
+      "$ref": "run-manifest.schema.json#/properties/facts"
+    },
+    "inventedPeople": {
+      "$ref": "run-manifest.schema.json#/properties/inventedPeople"
+    },
+    "exposureNotes": {
+      "$ref": "run-manifest.schema.json#/properties/exposureNotes"
+    },
+    "substitutes": {
+      "$ref": "run-manifest.schema.json#/properties/substitutes"
+    },
+    "trims": {
+      "$ref": "common.schema.json#/$defs/videoTrims"
+    },
+    "events": {
+      "$ref": "run-manifest.schema.json#/properties/events"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/madeAsset"
+      }
+    },
+    "coming": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/coming"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "cueSheet": {
+      "type": "object",
+      "required": [
+        "cues"
+      ],
+      "properties": {
+        "endsAt": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "if": {
+              "type": "object",
+              "required": [
+                "calls"
+              ]
+            },
+            "then": {
+              "$ref": "#/$defs/pendingReplay"
+            },
+            "else": {
+              "$ref": "cue.schema.json"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "run-draft/0.27.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "coming": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "call"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "madeAsset": {
+      "allOf": [
+        {
+          "$ref": "asset.schema.json"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "required": [
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "not": {
+                    "type": "string",
+                    "pattern": "^media/lower/"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coming": {
+      "type": "object",
+      "required": [
+        "id",
+        "mediaType",
+        "beat",
+        "piece",
+        "fidelity"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "mediaType": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/mediaType"
+            },
+            {
+              "not": {
+                "const": "slide"
+              }
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "beat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "piece": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "call": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "fidelity": {
+          "$ref": "common.schema.json#/$defs/fidelity"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "words": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depictsRealPeople": {
+          "type": "boolean"
+        },
+        "lowerLevel": {
+          "$ref": "#/$defs/lowerLevel"
+        }
+      },
+      "additionalProperties": false
+    },
+    "lowerLevel": {
+      "type": "object",
+      "required": [
+        "path",
+        "contentType",
+        "sha256",
+        "fidelity",
+        "depictsRealPeople"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^media/lower(/[A-Za-z0-9][A-Za-z0-9._-]*)+$"
+        },
+        "contentType": {
+          "type": "string",
+          "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fidelity": {
+          "$ref": "common.schema.json#/$defs/fidelity"
+        },
+        "depictsRealPeople": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^media(/[A-Za-z0-9][A-Za-z0-9._-]*)+$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "contentType": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "pendingReplay": {
+      "type": "object",
+      "required": [
+        "id",
+        "at",
+        "beat",
+        "kind",
+        "calls"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "beat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "story": {
+          "$ref": "cue.schema.json#/properties/story"
+        },
+        "storyTime": {
+          "$ref": "cue.schema.json#/properties/storyTime"
+        },
+        "step": {
+          "$ref": "cue.schema.json#/properties/step"
+        },
+        "intent": {
+          "$ref": "cue.schema.json#/properties/intent"
+        },
+        "note": {
+          "$ref": "cue.schema.json#/properties/note"
+        },
+        "kind": {
+          "const": "second-screen"
+        },
+        "calls": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "cue.schema.json#/$defs/content"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

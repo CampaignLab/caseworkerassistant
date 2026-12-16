@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/place-request.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "requestId",
+    "runId",
+    "assetId",
+    "at",
+    "audio",
+    "deliveryFidelity"
+  ],
+  "properties": {
+    "format": {
+      "const": "place-request/0.7.0"
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "requestId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "assetId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "cueId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "caller": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "url",
+        "expiresAt",
+        "contentType"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^?#\\s]+$",
+          "maxLength": 512
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "contentType": {
+          "enum": [
+            "audio/mpeg",
+            "audio/wav",
+            "audio/x-wav"
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deliveryFidelity": {
+      "$ref": "common.schema.json#/$defs/deliveryFidelity"
+    },
+    "to": {
+      "$ref": "#/$defs/phoneNumber"
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "recordedAt",
+        "recordedBy"
+      ],
+      "properties": {
+        "recordedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "recordedBy": {
+          "type": "string",
+          "$ref": "common.schema.json#/$defs/plainText",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "ringMs": {
+      "type": "integer",
+      "minimum": 5000,
+      "maximum": 120000
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "deliveryFidelity": {
+            "const": "on-screen"
+          }
+        },
+        "required": [
+          "deliveryFidelity"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "to"
+              ]
+            },
+            {
+              "required": [
+                "consent"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deliveryFidelity": {
+            "const": "test-phone"
+          }
+        },
+        "required": [
+          "deliveryFidelity"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "to"
+              ]
+            },
+            {
+              "required": [
+                "consent"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deliveryFidelity": {
+            "const": "stakeholders-phone"
+          }
+        },
+        "required": [
+          "deliveryFidelity"
+        ]
+      },
+      "then": {
+        "required": [
+          "to",
+          "consent"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "phoneNumber": {
+      "type": "string",
+      "pattern": "^\\+[1-9][0-9]{6,14}$"
+    }
+  }
+}

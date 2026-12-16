@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/component-request.schema.json",
+  "type": "object",
+  "required": [
+    "contractsVersion",
+    "requestId",
+    "runId",
+    "beat",
+    "component",
+    "inputs",
+    "fidelity",
+    "dossiers",
+    "facts"
+  ],
+  "properties": {
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "requestId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "beat": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "name",
+        "implementation"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "implementation": {
+          "$ref": "common.schema.json#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "fidelity": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/mediaType"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/fidelity"
+      }
+    },
+    "dossiers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/versionedRef"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "fact.schema.json"
+      }
+    },
+    "inventedPeople": {
+      "$ref": "common.schema.json#/$defs/inventedPeople"
+    },
+    "substitutes": {
+      "type": "array",
+      "items": {
+        "$ref": "substitute.schema.json"
+      }
+    },
+    "stakeholder": {
+      "$ref": "common.schema.json#/$defs/stakeholder"
+    },
+    "timeLimitMs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contextItem"
+      }
+    },
+    "why": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "$ref": "common.schema.json#/$defs/intent"
+        },
+        "thesis": {
+          "$ref": "common.schema.json#/$defs/thesis"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contextItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "by",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "by": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "object",
+          "$ref": "descriptions/description.schema.json",
+          "properties": {
+            "format": {
+              "$ref": "descriptions/description.schema.json#/$defs/checkedFormat"
+            }
+          },
+          "propertyNames": {
+            "enum": [
+              "format",
+              "body"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

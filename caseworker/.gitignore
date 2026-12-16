@@ -1,0 +1,6 @@
+node_modules/
+.env
+
+# Local data, never committed: policy briefings and casework email exports
+data/policy/
+data/casework/

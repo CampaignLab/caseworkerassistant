@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@langchain/openai": "^0.6.9",
+    "@langchain/textsplitters": "^0.1.0",
+    "pdf-text-reader": "^5.1.0",
+    "tiktoken": "^1.0.22",
+    "weaviate-client": "^3.8.0",
+    "yargs": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/yargs": "^17.0.33"
+  },
+  "main": "index.ts",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --experimental-transform-types --env-file=.env index.ts"
+  },
+  "type": "module"
+}

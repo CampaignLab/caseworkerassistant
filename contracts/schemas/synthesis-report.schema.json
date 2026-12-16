@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/synthesis-report.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "jobId",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "synthesis-report/0.16.0",
+        "synthesis-report/0.19.0"
+      ]
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "drafting",
+        "ready",
+        "unchanged",
+        "failed"
+      ]
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "notesRead": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "draft": {
+      "type": "object",
+      "required": [
+        "bundle",
+        "changes",
+        "kept",
+        "heldBack"
+      ],
+      "properties": {
+        "bundle": {
+          "$ref": "director-bundle.schema.json"
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "from",
+              "director",
+              "prompt",
+              "answers"
+            ],
+            "properties": {
+              "role": {
+                "$ref": "common.schema.json#/$defs/directorRole"
+              },
+              "from": {
+                "allOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+                  }
+                ]
+              },
+              "director": {
+                "$ref": "director.schema.json"
+              },
+              "prompt": {
+                "type": "object",
+                "required": [
+                  "before",
+                  "after"
+                ],
+                "properties": {
+                  "before": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "answers": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "theme",
+                    "notes",
+                    "why"
+                  ],
+                  "properties": {
+                    "theme": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/plainText"
+                        }
+                      ],
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "why": {
+                      "type": "string",
+                      "allOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/plainText"
+                        }
+                      ],
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "settings": {
+                "type": "object",
+                "required": [
+                  "before",
+                  "after"
+                ],
+                "properties": {
+                  "before": {
+                    "type": "object",
+                    "maxProperties": 200
+                  },
+                  "after": {
+                    "type": "object",
+                    "maxProperties": 200
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "not": {
+                    "properties": {
+                      "role": {
+                        "const": "director"
+                      }
+                    },
+                    "required": [
+                      "role"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "settings"
+                    ],
+                    "type": "object"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "kept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "theme",
+              "notes",
+              "why"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "why": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "heldBack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "notes",
+              "why"
+            ],
+            "properties": {
+              "notes": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "why": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "unchanged": {
+      "type": "object",
+      "required": [
+        "why",
+        "kept"
+      ],
+      "properties": {
+        "why": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "kept": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "theme",
+              "notes",
+              "why"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "why": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "draft",
+          "notesRead"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "draft"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "unchanged"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unchanged",
+          "notesRead"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unchanged"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "synthesis-report/0.16.0"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "draft": {
+            "properties": {
+              "changes": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "settings"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

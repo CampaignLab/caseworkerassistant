@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/route-report.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "jobId",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "const": "route-report/0.15.0"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "routing",
+        "ready",
+        "failed"
+      ]
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "routes": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "note-route.schema.json"
+      }
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "routes"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "routes"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "casework-assistant",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Campaign's Casework assistant: invented residents' letters sorted in code into categories with who handles them and when to chase, and a reply drafted for each; the words by Claude. Sends nothing.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "call": "tsx scripts/call.ts",
+    "test": "tsx --test test/*.test.ts",
+    "check": "tsc --noEmit",
+    "contracts:pull": "tsx scripts/pull-contracts.ts",
+    "into-run": "tsx scripts/into-run.ts",
+    "kit:pull": "tsx scripts/pull-kit.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.2.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

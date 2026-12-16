@@ -1,0 +1,673 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/preparation-job.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "jobId",
+    "showId",
+    "show",
+    "runId",
+    "stakeholder",
+    "askedBy",
+    "askedAt",
+    "state",
+    "history"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "preparation-job/0.6.0",
+        "preparation-job/0.7.0",
+        "preparation-job/0.9.0",
+        "preparation-job/0.25.0",
+        "preparation-job/0.27.0",
+        "preparation-job/0.30.0",
+        "preparation-job/0.36.0",
+        "preparation-job/0.42.0",
+        "preparation-job/0.43.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "showId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "show": {
+      "type": "object",
+      "required": [
+        "scenario",
+        "preset"
+      ],
+      "properties": {
+        "scenario": {
+          "$ref": "common.schema.json#/$defs/versionedRef"
+        },
+        "preset": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "stakeholder": {
+      "$ref": "#/$defs/stakeholder"
+    },
+    "choices": {
+      "$ref": "show-catalogue.schema.json#/$defs/madeChoices"
+    },
+    "rewrite": {
+      "$ref": "#/$defs/rewrite"
+    },
+    "order": {
+      "$ref": "common.schema.json#/$defs/buildOrder"
+    },
+    "live": {
+      "type": "object",
+      "required": [
+        "deck",
+        "authorJob",
+        "scenario"
+      ],
+      "properties": {
+        "deck": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "authorJob": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "scenario": {
+          "$ref": "scenario.schema.json"
+        },
+        "canary": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "byHand": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task",
+          "answer"
+        ],
+        "properties": {
+          "task": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "hand-task.schema.json"
+              }
+            ],
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "not": {
+                      "const": "failed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "hand-task-answer.schema.json#/$defs/given"
+              }
+            ],
+            "properties": {
+              "done": {
+                "const": true
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "askedBy": {
+      "$ref": "#/$defs/operator"
+    },
+    "askedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "estimate": {
+      "$ref": "show-catalogue.schema.json#/$defs/estimate"
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "rebuildOf": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "takenOver": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "at"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "common.schema.json#/$defs/worker"
+          },
+          "at": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claimedBy": {
+      "type": "object",
+      "required": [
+        "worker",
+        "at"
+      ],
+      "properties": {
+        "worker": {
+          "$ref": "common.schema.json#/$defs/worker"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/historyEntry"
+      }
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "$ref": "#/$defs/error"
+    },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "$ref": "piece-queue.schema.json#/$defs/piece"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "claimed",
+              "preparing",
+              "uploading",
+              "ready"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "claimedBy"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "preparation-job/0.6.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "choices"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "byHand"
+          ]
+        },
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "const": "by-hand"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "piece-queue.schema.json#/$defs/before0250"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0",
+              "preparation-job/0.25.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "piece-queue.schema.json#/$defs/before0270"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0",
+              "preparation-job/0.25.0",
+              "preparation-job/0.27.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "rewrite"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0",
+              "preparation-job/0.25.0",
+              "preparation-job/0.27.0",
+              "preparation-job/0.30.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "order"
+              ]
+            },
+            {
+              "required": [
+                "live"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "live"
+        ]
+      },
+      "then": {
+        "required": [
+          "order"
+        ],
+        "properties": {
+          "order": {
+            "const": "beat"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0",
+              "preparation-job/0.25.0",
+              "preparation-job/0.27.0",
+              "preparation-job/0.30.0",
+              "preparation-job/0.36.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "live": {
+            "type": "object",
+            "not": {
+              "required": [
+                "canary"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job/0.6.0",
+              "preparation-job/0.7.0",
+              "preparation-job/0.9.0",
+              "preparation-job/0.25.0",
+              "preparation-job/0.27.0",
+              "preparation-job/0.30.0",
+              "preparation-job/0.36.0",
+              "preparation-job/0.42.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "takenOver"
+              ]
+            },
+            {
+              "required": [
+                "rebuildOf"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "takenOver"
+        ]
+      },
+      "then": {
+        "required": [
+          "live"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "rewrite": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "scenario.schema.json#/$defs/outputName"
+      }
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "claimed",
+        "preparing",
+        "uploading",
+        "ready",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "stakeholder": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/stakeholder"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            "organisation": {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            "note": {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          }
+        }
+      ]
+    },
+    "operator": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "historyEntry": {
+      "type": "object",
+      "required": [
+        "state",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "operator",
+                "worker",
+                "site"
+              ]
+            },
+            "name": {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "note": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            {
+              "type": "string",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

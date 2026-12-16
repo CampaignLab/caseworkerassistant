@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/hand-task-answer.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "taskId",
+    "done",
+    "steps"
+  ],
+  "properties": {
+    "format": {
+      "const": "hand-task-answer/0.9.0"
+    },
+    "showId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "taskId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "by": {
+      "$ref": "preparation-job.schema.json#/$defs/operator"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "done": {
+      "type": "boolean"
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/stepValue"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "given": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#"
+        }
+      ],
+      "required": [
+        "by",
+        "at"
+      ]
+    },
+    "stepValue": {
+      "type": "object",
+      "required": [
+        "step",
+        "kind"
+      ],
+      "properties": {
+        "step": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "done"
+          ],
+          "properties": {
+            "kind": {
+              "const": "open"
+            },
+            "done": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "done"
+          ],
+          "properties": {
+            "kind": {
+              "const": "copy"
+            },
+            "done": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "done"
+          ],
+          "properties": {
+            "kind": {
+              "const": "confirm"
+            },
+            "done": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "write"
+            },
+            "fields": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "additionalProperties": {
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 20000
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "file"
+          ],
+          "properties": {
+            "kind": {
+              "const": "upload"
+            },
+            "file": {
+              "$ref": "#/$defs/file"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "choose"
+            },
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "size",
+        "contentType"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 104857600
+        },
+        "contentType": {
+          "$ref": "hand-task.schema.json#/$defs/uploadContentType"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

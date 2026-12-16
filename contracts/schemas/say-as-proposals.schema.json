@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/say-as-proposals.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "runId",
+    "madeOn",
+    "madeAt",
+    "proposals"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "say-as-proposals/0.26.1"
+      ]
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "showId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "madeOn": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "madeAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "dictionary": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "proposals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/proposal"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "proposal": {
+      "type": "object",
+      "required": [
+        "name",
+        "saidAs",
+        "from"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\n\\r\\t`<>|]+$"
+        },
+        "saidAs": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[\\p{L}\\p{N}'][\\p{Ll}\\p{Lo}\\p{Lm}\\p{Mn}\\p{N}']*( [\\p{L}\\p{N}'][\\p{Ll}\\p{Lo}\\p{Lm}\\p{Mn}\\p{N}']*)*$"
+        },
+        "from": {
+          "enum": [
+            "model",
+            "machine"
+          ]
+        },
+        "heardIn": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            },
+            {
+              "type": "string",
+              "maxLength": 300
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

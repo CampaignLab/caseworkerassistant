@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/video-description.schema.json",
+  "type": "object",
+  "required": [
+    "shots",
+    "realPeople"
+  ],
+  "properties": {
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/shot"
+      }
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    },
+    "style": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "aspect": {
+      "enum": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ]
+    },
+    "music": {
+      "type": "object",
+      "required": [
+        "assetId"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "storyboard",
+        "animated",
+        "photorealistic"
+      ]
+    },
+    "shot": {
+      "type": "object",
+      "required": [
+        "durationMs",
+        "seen"
+      ],
+      "properties": {
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seen": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "appears": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "heard": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "speaker": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sound": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "onScreenText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "graphic": {
+          "$ref": "#/$defs/graphic"
+        }
+      },
+      "additionalProperties": false
+    },
+    "graphic": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "post",
+            "feed",
+            "chart",
+            "number",
+            "headline",
+            "ticker",
+            "work"
+          ]
+        },
+        "from": {
+          "oneOf": [
+            {
+              "$ref": "../common.schema.json#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/graphicData"
+        },
+        "emphasis": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "layout": {
+          "enum": [
+            "archive",
+            "evidence",
+            "postroom",
+            "dossier",
+            "newswire",
+            "sparring",
+            "stopwatch",
+            "clusters",
+            "seatmap",
+            "swarm",
+            "doors",
+            "race",
+            "catalogue",
+            "panel"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "$ref": "../common.schema.json#/$defs/plainText",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "simulatedLabel": {
+          "type": "string",
+          "$ref": "../common.schema.json#/$defs/plainText",
+          "minLength": 1,
+          "maxLength": 80,
+          "default": "Simulated"
+        },
+        "chain": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "$ref": "../common.schema.json#/$defs/plainText",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "from"
+          ],
+          "not": {
+            "required": [
+              "data"
+            ]
+          }
+        },
+        {
+          "required": [
+            "data"
+          ],
+          "not": {
+            "required": [
+              "from"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "post"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "data": {
+                "required": [
+                  "post"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "feed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "required": [
+                  "posts"
+                ],
+                "type": "object"
+              },
+              "from": {
+                "oneOf": [
+                  {
+                    "$ref": "../common.schema.json#/$defs/id"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 12
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "chart"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "data": {
+                "required": [
+                  "chart"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "number"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "data": {
+                "required": [
+                  "number"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "headline"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "data": {
+                "required": [
+                  "headline"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ticker"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "data": {
+                "required": [
+                  "ticker"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "work"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from",
+              "layout"
+            ],
+            "not": {
+              "required": [
+                "data"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "layout"
+                  ]
+                },
+                {
+                  "required": [
+                    "title"
+                  ]
+                },
+                {
+                  "required": [
+                    "simulatedLabel"
+                  ]
+                },
+                {
+                  "required": [
+                    "chain"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "chain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "layout": {
+                "const": "evidence"
+              }
+            },
+            "required": [
+              "kind",
+              "layout"
+            ]
+          }
+        }
+      ]
+    },
+    "graphicData": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "post": {
+          "$ref": "social-post-description.schema.json"
+        },
+        "posts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "social-post-description.schema.json"
+          }
+        },
+        "chart": {
+          "$ref": "infographic-description.schema.json"
+        },
+        "number": {
+          "type": "object",
+          "required": [
+            "value",
+            "label",
+            "source"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "start": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "additionalProperties": false
+        },
+        "headline": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attribution": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "ticker": {
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

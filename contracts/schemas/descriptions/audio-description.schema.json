@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/audio-description.schema.json",
+  "type": "object",
+  "required": [
+    "kind",
+    "title",
+    "style",
+    "lyrics",
+    "instrumental",
+    "lengthMs",
+    "vocalist",
+    "realPeople"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "song",
+        "sting"
+      ]
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "style": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "negativeStyle": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "lyrics": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "instrumental": {
+      "type": "boolean"
+    },
+    "lengthMs": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 600000
+    },
+    "vocalist": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "hook": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "language": {
+      "enum": [
+        "English",
+        "Welsh",
+        "bilingual"
+      ]
+    },
+    "channel": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "synthetic",
+        "lifelike"
+      ]
+    }
+  }
+}

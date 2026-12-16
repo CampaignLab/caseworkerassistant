@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/revise-job.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "jobId",
+    "scenario",
+    "script",
+    "from",
+    "instructions",
+    "feedback",
+    "directors",
+    "askedBy",
+    "askedAt",
+    "state"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "revise-job/0.14.0",
+        "revise-job/0.16.0",
+        "revise-job/0.19.0",
+        "revise-job/0.28.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "script": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "from": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 300
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,300}$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "instructions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "feedback": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "at": {
+            "$ref": "common.schema.json#/$defs/showTime"
+          },
+          "runId": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "timing": {
+            "$ref": "common.schema.json#/$defs/timingHint"
+          },
+          "assetId": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "directors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "version"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "writer",
+              "director",
+              "editor"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "askedBy": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "askedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "claimed",
+        "drafting",
+        "ready",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "claimedBy": {
+      "type": "object",
+      "required": [
+        "worker",
+        "at"
+      ],
+      "properties": {
+        "worker": {
+          "$ref": "common.schema.json#/$defs/worker"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "draft": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    },
+    "bundle": {
+      "$ref": "common.schema.json#/$defs/bundleRef"
+    },
+    "lastRun": {
+      "type": "object",
+      "required": [
+        "runId",
+        "scenes"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "scenes": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": [
+              "assetId",
+              "seconds"
+            ],
+            "properties": {
+              "assetId": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "beat": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "where": {
+                "enum": [
+                  "first-screen",
+                  "second-screen",
+                  "phone"
+                ]
+              },
+              "mediaType": {
+                "$ref": "common.schema.json#/$defs/mediaType"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "mediaSeconds": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "from": {
+                "$ref": "common.schema.json#/$defs/durationSource"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "longestVideoSeconds": {
+      "$ref": "common.schema.json#/$defs/longestVideoSeconds"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "revise-job/0.14.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "bundle"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "revise-job/0.14.0",
+              "revise-job/0.16.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "not": {
+          "required": [
+            "lastRun"
+          ],
+          "type": "object"
+        },
+        "properties": {
+          "feedback": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "timing"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "assetId"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "revise-job/0.14.0",
+              "revise-job/0.16.0",
+              "revise-job/0.19.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "longestVideoSeconds"
+          ]
+        }
+      }
+    }
+  ]
+}

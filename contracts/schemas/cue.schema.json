@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/cue.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "at",
+    "kind"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/showTime"
+    },
+    "beat": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "story": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "storyTime": {
+      "$ref": "common.schema.json#/$defs/storyTime"
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/step"
+    },
+    "intent": {
+      "$ref": "common.schema.json#/$defs/intent"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/firstScreen"
+    },
+    {
+      "$ref": "#/$defs/secondScreen"
+    },
+    {
+      "$ref": "#/$defs/phone"
+    },
+    {
+      "$ref": "#/$defs/presenter"
+    },
+    {
+      "$ref": "#/$defs/decisionPoint"
+    },
+    {
+      "$ref": "#/$defs/live"
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "content": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "assetId"
+          ],
+          "properties": {
+            "assetId": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "descriptionId"
+          ],
+          "properties": {
+            "descriptionId": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "firstScreen": {
+      "type": "object",
+      "required": [
+        "kind",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "first-screen"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "region",
+              "mode"
+            ],
+            "properties": {
+              "region": {
+                "enum": [
+                  "newscaster",
+                  "feed",
+                  "full-screen"
+                ]
+              },
+              "mode": {
+                "enum": [
+                  "replace",
+                  "append",
+                  "clear"
+                ]
+              },
+              "content": {
+                "$ref": "#/$defs/content"
+              }
+            },
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "replace",
+                    "append"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "content"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "secondScreen": {
+      "type": "object",
+      "required": [
+        "kind",
+        "events"
+      ],
+      "properties": {
+        "kind": {
+          "const": "second-screen"
+        },
+        "events": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "seqs"
+              ],
+              "properties": {
+                "seqs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "lingerMs": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/content"
+          }
+        }
+      }
+    },
+    "phone": {
+      "type": "object",
+      "required": [
+        "kind",
+        "channel",
+        "content"
+      ],
+      "properties": {
+        "kind": {
+          "const": "phone"
+        },
+        "channel": {
+          "enum": [
+            "sms",
+            "email",
+            "whatsapp",
+            "scripted-call",
+            "push-notification"
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "ring": {
+          "type": "object",
+          "required": [
+            "ringMs",
+            "answer"
+          ],
+          "properties": {
+            "ringMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "answer": {
+              "enum": [
+                "automatic",
+                "stakeholder"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "required": [
+          "ring"
+        ]
+      },
+      "then": {
+        "properties": {
+          "channel": {
+            "const": "scripted-call"
+          }
+        }
+      }
+    },
+    "presenter": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "presenter"
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "line"
+          ]
+        },
+        {
+          "required": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "decisionPoint": {
+      "type": "object",
+      "required": [
+        "kind",
+        "number",
+        "prompt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "decision-point"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "live": {
+      "type": "object",
+      "required": [
+        "kind",
+        "tool",
+        "timeLimitMs",
+        "fallback"
+      ],
+      "properties": {
+        "kind": {
+          "const": "live"
+        },
+        "tool": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "request": {
+          "type": "object"
+        },
+        "timeLimitMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fallback": {
+          "type": "object",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/firstScreen"
+            },
+            {
+              "$ref": "#/$defs/secondScreen"
+            },
+            {
+              "$ref": "#/$defs/phone"
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      }
+    }
+  }
+}

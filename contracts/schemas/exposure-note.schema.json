@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/exposure-note.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "dossier",
+    "kindOfInformation",
+    "foundAt",
+    "retention"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "dossier": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "kindOfInformation": {
+      "$ref": "common.schema.json#/$defs/sensitiveKind"
+    },
+    "kindDescription": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "foundAt": {
+      "type": "object",
+      "required": [
+        "where",
+        "at"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/notAValueName"
+      },
+      "additionalProperties": false
+    },
+    "shownAs": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "retention": {
+      "const": "delete-after-meeting"
+    }
+  },
+  "propertyNames": {
+    "$ref": "#/$defs/notAValueName"
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "kindOfInformation": {
+        "const": "other"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "kindDescription"
+    ]
+  },
+  "$defs": {
+    "notAValueName": {
+      "not": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "[Vv][Aa][Ll][Uu][Ee]"
+          },
+          {
+            "enum": [
+              "data",
+              "content",
+              "text",
+              "information",
+              "detail",
+              "details"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/piece-update.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "jobId",
+    "pieceId",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "piece-update/0.6.0",
+        "piece-update/0.7.0",
+        "piece-update/0.25.0"
+      ]
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "pieceId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state": {
+      "$ref": "piece-queue.schema.json#/$defs/state"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "events": {
+      "$ref": "piece-queue.schema.json#/$defs/events"
+    },
+    "reusedFrom": {
+      "$ref": "piece-queue.schema.json#/$defs/reusedFrom"
+    },
+    "error": {
+      "$ref": "preparation-job.schema.json#/$defs/error"
+    },
+    "fidelity": {
+      "$ref": "common.schema.json#/$defs/fidelity"
+    },
+    "readyAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "startedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finishedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "madeOn": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "service": {
+      "$ref": "piece-queue.schema.json#/$defs/service"
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rateLimitedMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "piece-queue.schema.json#/$defs/stateRules"
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "piece-update/0.6.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "fidelity"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "piece-update/0.6.0",
+              "piece-update/0.7.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "readyAt"
+              ]
+            },
+            {
+              "required": [
+                "startedAt"
+              ]
+            },
+            {
+              "required": [
+                "finishedAt"
+              ]
+            },
+            {
+              "required": [
+                "madeOn"
+              ]
+            },
+            {
+              "required": [
+                "service"
+              ]
+            },
+            {
+              "required": [
+                "attempts"
+              ]
+            },
+            {
+              "required": [
+                "rateLimitedMs"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "waiting"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "startedAt"
+          ]
+        }
+      }
+    }
+  ]
+}

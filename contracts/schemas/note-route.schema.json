@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/note-route.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "noteId",
+    "destination",
+    "reason",
+    "by",
+    "routedAt"
+  ],
+  "properties": {
+    "format": {
+      "const": "note-route/0.15.0"
+    },
+    "noteId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "destination": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "script",
+            "project",
+            "director",
+            "system",
+            "unclear"
+          ]
+        },
+        "script": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "project": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "director": {
+          "type": "object",
+          "required": [
+            "version"
+          ],
+          "properties": {
+            "bundle": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "role": {
+              "enum": [
+                "author",
+                "writer",
+                "editor",
+                "director"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "bundle"
+              ]
+            },
+            {
+              "required": [
+                "role"
+              ]
+            }
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/CampaignLab/[A-Za-z0-9._-]+$",
+          "maxLength": 300
+        },
+        "suggestion": {
+          "type": "object",
+          "required": [
+            "title",
+            "words"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                }
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "words": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                }
+              ],
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "script"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "script"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "project"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "project"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "director"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "director"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "system"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repository",
+              "suggestion"
+            ]
+          }
+        }
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/plainText"
+        }
+      ],
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "by": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "const": "router"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "const": "person"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "routedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "backlog": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^docs/suggestions/[0-9]{4}-[0-9]{2}-[0-9]{2}/[a-z0-9][a-z0-9._-]{0,127}\\.md$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/CampaignLab/campaign-hub/",
+          "maxLength": 400
+        }
+      },
+      "additionalProperties": false
+    },
+    "director": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "bundle": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "role": {
+          "enum": [
+            "author",
+            "writer",
+            "editor",
+            "director"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "bundle"
+          ]
+        },
+        {
+          "required": [
+            "role"
+          ]
+        }
+      ]
+    },
+    "sorting": {
+      "type": "object",
+      "required": [
+        "theme",
+        "intensity",
+        "focus",
+        "kind",
+        "scope"
+      ],
+      "properties": {
+        "theme": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "intensity": {
+          "enum": [
+            "minor",
+            "clear",
+            "serious"
+          ]
+        },
+        "focus": {
+          "enum": [
+            "story",
+            "lines",
+            "pacing",
+            "tone",
+            "realism",
+            "visuals",
+            "sound",
+            "phone",
+            "other"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "praise",
+            "problem",
+            "idea"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "general",
+            "specific"
+          ]
+        },
+        "correctedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correctedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "addressedBy": {
+      "type": "object",
+      "required": [
+        "bundle",
+        "version"
+      ],
+      "properties": {
+        "bundle": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

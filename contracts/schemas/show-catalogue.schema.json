@@ -1,0 +1,756 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/show-catalogue.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "worker",
+    "publishedAt",
+    "shows"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "show-catalogue/0.6.0",
+        "show-catalogue/0.7.0",
+        "show-catalogue/0.9.0",
+        "show-catalogue/0.14.0",
+        "show-catalogue/0.30.1",
+        "show-catalogue/0.36.0",
+        "show-catalogue/0.42.0",
+        "show-catalogue/0.43.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "worker": {
+      "$ref": "common.schema.json#/$defs/worker"
+    },
+    "publishedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "shows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/show"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "show-catalogue/0.6.0",
+              "show-catalogue/0.7.0",
+              "show-catalogue/0.9.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "studio"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "show-catalogue/0.6.0",
+              "show-catalogue/0.7.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "handTasks"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "show-catalogue/0.6.0",
+              "show-catalogue/0.7.0",
+              "show-catalogue/0.9.0",
+              "show-catalogue/0.14.0",
+              "show-catalogue/0.30.1"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "live"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "if": {
+    "properties": {
+      "format": {
+        "const": "show-catalogue/0.6.0"
+      }
+    },
+    "required": [
+      "format"
+    ]
+  },
+  "then": {
+    "properties": {
+      "shows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "not": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "choices"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "pricing"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "preset": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "renderersByComponent"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "renderersByOutput"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "studioLabel": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "declaredTask": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "hand-task.schema.json"
+        }
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "declared"
+            }
+          }
+        }
+      }
+    },
+    "rendererOption": {
+      "type": "object",
+      "required": [
+        "name",
+        "implementation",
+        "fidelity"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "implementation": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "fidelity": {
+          "$ref": "common.schema.json#/$defs/fidelity"
+        }
+      },
+      "additionalProperties": false
+    },
+    "offeredChoices": {
+      "type": "object",
+      "properties": {
+        "fidelity": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "fidelity"
+              ],
+              "properties": {
+                "fidelity": {
+                  "$ref": "common.schema.json#/$defs/fidelity"
+                },
+                "renderer": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "implementation"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "common.schema.json#/$defs/name"
+                    },
+                    "implementation": {
+                      "$ref": "common.schema.json#/$defs/name"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "implementations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/name"
+            }
+          }
+        },
+        "deliveryFidelity": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "on-screen",
+              "test-phone"
+            ]
+          }
+        },
+        "renderersByComponent": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/mediaType"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/rendererOption"
+              }
+            }
+          }
+        },
+        "renderersByOutput": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "mediaType",
+              "options"
+            ],
+            "properties": {
+              "mediaType": {
+                "$ref": "common.schema.json#/$defs/mediaType"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/rendererOption"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "madeChoices": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "fidelity": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/fidelity"
+          }
+        },
+        "implementations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "deliveryFidelity": {
+          "enum": [
+            "on-screen",
+            "test-phone"
+          ]
+        },
+        "renderersByComponent": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/mediaType"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/rendererOption"
+            }
+          }
+        },
+        "renderersByOutput": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/rendererOption"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pricing": {
+      "type": "object",
+      "required": [
+        "calls",
+        "renders",
+        "pieces"
+      ],
+      "properties": {
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "component",
+              "implementation",
+              "cost",
+              "durationMs"
+            ],
+            "properties": {
+              "component": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "implementation": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "cost": {
+                "$ref": "common.schema.json#/$defs/money"
+              },
+              "durationMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "renders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "mediaType",
+              "fidelity",
+              "cost",
+              "durationMs"
+            ],
+            "properties": {
+              "mediaType": {
+                "$ref": "common.schema.json#/$defs/mediaType"
+              },
+              "fidelity": {
+                "$ref": "common.schema.json#/$defs/fidelity"
+              },
+              "renderer": {
+                "$ref": "#/$defs/offeredChoices/properties/fidelity/additionalProperties/items/properties/renderer"
+              },
+              "cost": {
+                "$ref": "common.schema.json#/$defs/money"
+              },
+              "durationMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pieces": {
+          "type": "object",
+          "required": [
+            "calls",
+            "outputs"
+          ],
+          "properties": {
+            "calls": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "output",
+                  "mediaType"
+                ],
+                "properties": {
+                  "output": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "mediaType": {
+                    "$ref": "common.schema.json#/$defs/mediaType"
+                  },
+                  "component": {
+                    "$ref": "common.schema.json#/$defs/name"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "show": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "scenario",
+        "preset",
+        "estimate"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "scenario": {
+          "type": "object",
+          "required": [
+            "id",
+            "version",
+            "title"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "version": {
+              "$ref": "common.schema.json#/$defs/version"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "preset": {
+          "$ref": "#/$defs/preset"
+        },
+        "estimate": {
+          "$ref": "#/$defs/estimate"
+        },
+        "choices": {
+          "$ref": "#/$defs/offeredChoices"
+        },
+        "pricing": {
+          "$ref": "#/$defs/pricing"
+        },
+        "handTasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/declaredTask"
+          }
+        },
+        "studio": {
+          "type": "object",
+          "required": [
+            "script",
+            "level"
+          ],
+          "properties": {
+            "project": {
+              "$ref": "#/$defs/studioLabel"
+            },
+            "script": {
+              "$ref": "#/$defs/studioLabel"
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,300}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "live": {
+          "const": true
+        }
+      },
+      "dependentRequired": {
+        "choices": [
+          "pricing"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "preset": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "fidelity",
+        "deliveryFidelity",
+        "implementations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fidelity": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/fidelity"
+          }
+        },
+        "deliveryFidelity": {
+          "$ref": "common.schema.json#/$defs/deliveryFidelity"
+        },
+        "implementations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "renderers": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "name",
+              "implementation"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "implementation": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "renderersByComponent": {
+          "$ref": "common.schema.json#/$defs/renderersByComponent"
+        },
+        "renderersByOutput": {
+          "$ref": "common.schema.json#/$defs/renderersByOutput"
+        }
+      },
+      "additionalProperties": false
+    },
+    "estimate": {
+      "type": "object",
+      "required": [
+        "cost",
+        "durationMs",
+        "pieces",
+        "basis"
+      ],
+      "properties": {
+        "cost": {
+          "$ref": "common.schema.json#/$defs/money"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pieces": {
+          "type": "object",
+          "required": [
+            "calls",
+            "renders",
+            "handMade"
+          ],
+          "properties": {
+            "calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "renders": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "handMade": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

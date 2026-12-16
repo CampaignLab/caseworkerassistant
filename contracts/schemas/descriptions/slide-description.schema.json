@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/slide-description.schema.json",
+  "type": "object",
+  "required": [
+    "markdown",
+    "realPeople"
+  ],
+  "properties": {
+    "markdown": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "drawn"
+      ]
+    }
+  }
+}

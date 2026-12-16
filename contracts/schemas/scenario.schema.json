@@ -1,0 +1,876 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/scenario.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "version",
+    "title",
+    "contractsVersion",
+    "dossiers",
+    "beats"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "scenario/0.4.0",
+        "scenario/0.5.0",
+        "scenario/0.7.0",
+        "scenario/0.9.0",
+        "scenario/0.10.0",
+        "scenario/0.18.0",
+        "scenario/0.19.0",
+        "scenario/0.26.0",
+        "scenario/0.28.0",
+        "scenario/0.38.0",
+        "scenario/0.44.0"
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "thesis": {
+      "$ref": "common.schema.json#/$defs/thesis"
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "dossiers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/versionedRef"
+      }
+    },
+    "inventedPeople": {
+      "$ref": "common.schema.json#/$defs/inventedPeople"
+    },
+    "durations": {
+      "$ref": "common.schema.json#/$defs/sceneDurations"
+    },
+    "trims": {
+      "$ref": "common.schema.json#/$defs/videoTrims"
+    },
+    "longestVideoSeconds": {
+      "$ref": "common.schema.json#/$defs/longestVideoSeconds"
+    },
+    "endsAt": {
+      "$ref": "common.schema.json#/$defs/showTime"
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0",
+              "scenario/0.18.0",
+              "scenario/0.19.0",
+              "scenario/0.26.0",
+              "scenario/0.28.0",
+              "scenario/0.38.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "thesis"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0",
+              "scenario/0.18.0",
+              "scenario/0.19.0",
+              "scenario/0.26.0",
+              "scenario/0.28.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "handMade": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "not": {
+                      "required": [
+                        "research"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0",
+              "scenario/0.18.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "durations"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0",
+              "scenario/0.18.0",
+              "scenario/0.19.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "trims"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0",
+              "scenario/0.18.0",
+              "scenario/0.19.0",
+              "scenario/0.26.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "longestVideoSeconds"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0",
+              "scenario/0.10.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "inventedPeople"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "scenario/0.4.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "calls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "not": {
+                      "required": [
+                        "context"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "storyTime"
+                ]
+              },
+              "properties": {
+                "cues": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "not": {
+                      "required": [
+                        "storyTime"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "required": [
+                  "byHand"
+                ]
+              },
+              "properties": {
+                "handMade": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "not": {
+                      "required": [
+                        "byHand"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "scenario/0.4.0",
+              "scenario/0.5.0",
+              "scenario/0.7.0",
+              "scenario/0.9.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "step"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "intent"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "outputName": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "name",
+        "at"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "story": {
+          "$ref": "#/$defs/story"
+        },
+        "storyTime": {
+          "$ref": "common.schema.json#/$defs/storyTime"
+        },
+        "step": {
+          "$ref": "common.schema.json#/$defs/step"
+        },
+        "intent": {
+          "$ref": "common.schema.json#/$defs/intent"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/call"
+          }
+        },
+        "handMade": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/handMade"
+          }
+        },
+        "byHand": {
+          "type": "array",
+          "items": {
+            "$ref": "hand-task.schema.json#/$defs/declared"
+          }
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cueTemplate"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "story": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "call": {
+      "type": "object",
+      "required": [
+        "id",
+        "component",
+        "inputs",
+        "outputs"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "component": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "after": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "context": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/outputName"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "mediaType"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/outputName"
+              },
+              "mediaType": {
+                "$ref": "common.schema.json#/$defs/mediaType"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "handMade": {
+      "type": "object",
+      "required": [
+        "name",
+        "mediaType",
+        "title",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/outputName"
+        },
+        "mediaType": {
+          "$ref": "common.schema.json#/$defs/mediaType"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "standsFor": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "description": {
+          "$ref": "descriptions/description.schema.json"
+        },
+        "research": {
+          "const": true
+        },
+        "byHand": {
+          "type": "array",
+          "items": {
+            "$ref": "hand-task.schema.json#/$defs/declared"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "research"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mediaType": {
+            "const": "document"
+          }
+        }
+      }
+    },
+    "cueTemplate": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "story": {
+          "$ref": "#/$defs/story"
+        },
+        "storyTime": {
+          "$ref": "common.schema.json#/$defs/storyTime"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/firstScreen"
+        },
+        {
+          "$ref": "#/$defs/secondScreen"
+        },
+        {
+          "$ref": "#/$defs/phone"
+        },
+        {
+          "$ref": "#/$defs/presenter"
+        },
+        {
+          "$ref": "#/$defs/decisionPoint"
+        },
+        {
+          "$ref": "#/$defs/live"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "firstScreen": {
+      "type": "object",
+      "required": [
+        "kind",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "first-screen"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "region",
+              "mode"
+            ],
+            "properties": {
+              "region": {
+                "enum": [
+                  "newscaster",
+                  "feed",
+                  "full-screen"
+                ]
+              },
+              "mode": {
+                "enum": [
+                  "replace",
+                  "append",
+                  "clear"
+                ]
+              },
+              "output": {
+                "$ref": "#/$defs/outputName"
+              }
+            },
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "mode": {
+                  "enum": [
+                    "replace",
+                    "append"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "output"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "output"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "secondScreen": {
+      "type": "object",
+      "required": [
+        "kind",
+        "replay"
+      ],
+      "properties": {
+        "kind": {
+          "const": "second-screen"
+        },
+        "replay": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outputName"
+          }
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lingerMs": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}:[1-9][0-9]*$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "phone": {
+      "type": "object",
+      "required": [
+        "kind",
+        "channel",
+        "output"
+      ],
+      "properties": {
+        "kind": {
+          "const": "phone"
+        },
+        "channel": {
+          "enum": [
+            "sms",
+            "email",
+            "whatsapp",
+            "scripted-call",
+            "push-notification"
+          ]
+        },
+        "output": {
+          "$ref": "#/$defs/outputName"
+        },
+        "ring": {
+          "$ref": "cue.schema.json#/$defs/phone/properties/ring"
+        }
+      },
+      "if": {
+        "required": [
+          "ring"
+        ]
+      },
+      "then": {
+        "properties": {
+          "channel": {
+            "const": "scripted-call"
+          }
+        }
+      }
+    },
+    "presenter": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "presenter"
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "line"
+          ]
+        },
+        {
+          "required": [
+            "action"
+          ]
+        }
+      ]
+    },
+    "decisionPoint": {
+      "type": "object",
+      "required": [
+        "kind",
+        "number",
+        "prompt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "decision-point"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "live": {
+      "type": "object",
+      "required": [
+        "kind",
+        "tool",
+        "timeLimitMs",
+        "fallback"
+      ],
+      "properties": {
+        "kind": {
+          "const": "live"
+        },
+        "tool": {
+          "$ref": "common.schema.json#/$defs/actor"
+        },
+        "request": {
+          "type": "object"
+        },
+        "timeLimitMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fallback": {
+          "type": "object",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/firstScreen"
+            },
+            {
+              "$ref": "#/$defs/secondScreen"
+            },
+            {
+              "$ref": "#/$defs/phone"
+            }
+          ],
+          "unevaluatedProperties": false
+        }
+      }
+    }
+  }
+}

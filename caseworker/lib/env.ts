@@ -1,0 +1,9 @@
+const { env } = process;
+
+export const ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY || "";
+export const OPENAI_API_KEY = env.OPENAI_API_KEY || "";
+export const WEAVIATE_INSTANCE_API_KEY_READWRITE = env.WEAVIATE_INSTANCE_API_KEY_READWRITE || "";
+export const WEAVIATE_INSTANCE_URL = env.WEAVIATE_INSTANCE_URL || "";
+export const CASEWORKER_EMAILS_FILE = env.CASEWORKER_EMAILS_FILE || "data/casework/emails.csv";
+export const CASEWORKER_TARGET_EMAIL = env.CASEWORKER_TARGET_EMAIL || "";
+export const CASEWORKER_TARGET_LASTNAME = env.CASEWORKER_TARGET_LASTNAME || "";

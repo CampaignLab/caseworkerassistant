@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/preparation-job-claim.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "worker"
+  ],
+  "properties": {
+    "format": {
+      "const": "preparation-job-claim/0.6.0"
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "worker": {
+      "$ref": "common.schema.json#/$defs/worker"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/event.schema.json",
+  "type": "object",
+  "required": [
+    "runId",
+    "seq",
+    "at",
+    "by",
+    "kind",
+    "summary"
+  ],
+  "properties": {
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "by": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "parentSeq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "call-started",
+            "call-finished",
+            "call-failed",
+            "searched",
+            "fetched",
+            "found",
+            "thought",
+            "wrote",
+            "rendered",
+            "fact-recorded",
+            "fact-checked",
+            "fact-corrected",
+            "exposure-noted",
+            "substitute-made",
+            "asset-recorded",
+            "made-by-hand",
+            "note"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^x-[a-z0-9][a-z0-9-]{0,63}$"
+        }
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280
+    },
+    "storyTime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "counters": {
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "secondScreen": {
+      "type": "boolean"
+    },
+    "detail": {
+      "type": "object"
+    },
+    "refs": {
+      "type": "object",
+      "properties": {
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "exposureNotes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "substitutes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "exposure-noted"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "refs"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object",
+            "properties": {
+              "kindOfInformation": {
+                "$ref": "common.schema.json#/$defs/sensitiveKind"
+              },
+              "where": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "reused": {
+                "$ref": "#/$defs/reused"
+              }
+            },
+            "additionalProperties": false
+          },
+          "refs": {
+            "type": "object",
+            "required": [
+              "exposureNotes"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "searched"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object",
+            "required": [
+              "query"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "fetched"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "made-by-hand"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "detail",
+          "refs"
+        ],
+        "properties": {
+          "by": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            }
+          },
+          "detail": {
+            "type": "object",
+            "required": [
+              "task",
+              "output",
+              "madeBy",
+              "operator",
+              "made"
+            ],
+            "properties": {
+              "task": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "output": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "madeBy": {
+                "const": "Campaign Lab"
+              },
+              "operator": {
+                "$ref": "preparation-job.schema.json#/$defs/operator"
+              },
+              "answeredAt": {
+                "$ref": "common.schema.json#/$defs/timestamp"
+              },
+              "made": {
+                "$ref": "asset.schema.json#/properties/byHand/properties/made"
+              }
+            },
+            "additionalProperties": false
+          },
+          "refs": {
+            "type": "object",
+            "required": [
+              "assets"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reused": {
+      "type": "object",
+      "required": [
+        "runId"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "requestId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

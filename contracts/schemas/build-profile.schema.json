@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/build-profile.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "runId",
+    "madeOn",
+    "startedAt",
+    "ms",
+    "phases",
+    "pieces"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "build-profile/0.25.0",
+        "build-profile/0.40.1"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "showId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "madeOn": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "startedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finishedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ready",
+            "failed",
+            "cancelled",
+            "made"
+          ]
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/phase"
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/service"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gate"
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/piece"
+      }
+    },
+    "upload": {
+      "$ref": "#/$defs/upload"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "build-profile/0.25.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "const": "research"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "phase": {
+      "type": "object",
+      "required": [
+        "name",
+        "startedAt",
+        "ms"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "startedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "required": [
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "kind": {
+          "enum": [
+            "component",
+            "renderer",
+            "shared-tool",
+            "tool"
+          ]
+        },
+        "cached": {
+          "type": "boolean"
+        },
+        "reused": {
+          "type": "boolean"
+        },
+        "fetchMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "installMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "browserMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "healthMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "pool",
+        "atOnce"
+      ],
+      "properties": {
+        "pool": {
+          "enum": [
+            "calls",
+            "renders"
+          ]
+        },
+        "renderer": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "atOnce": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "loweredTo": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "pool": {
+            "const": "renders"
+          }
+        },
+        "required": [
+          "pool"
+        ]
+      },
+      "then": {
+        "required": [
+          "renderer"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "renderer"
+          ]
+        }
+      }
+    },
+    "piece": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "state",
+        "madeOn"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "call",
+            "render",
+            "hand-made",
+            "by-hand",
+            "research"
+          ]
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "component",
+                "shared-tool",
+                "run-builder",
+                "person"
+              ]
+            },
+            "name": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "implementation": {
+              "$ref": "common.schema.json#/$defs/name"
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "person"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "implementation"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "mediaType": {
+          "$ref": "common.schema.json#/$defs/mediaType"
+        },
+        "level": {
+          "$ref": "common.schema.json#/$defs/fidelity"
+        },
+        "after": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "state": {
+          "$ref": "piece-queue.schema.json#/$defs/state"
+        },
+        "readyAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "slotAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "startedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "finishedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "waitMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "madeOn": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "service": {
+          "$ref": "piece-queue.schema.json#/$defs/service"
+        },
+        "gate": {
+          "type": "object",
+          "required": [
+            "pool",
+            "atOnce"
+          ],
+          "properties": {
+            "pool": {
+              "enum": [
+                "calls",
+                "renders"
+              ]
+            },
+            "renderer": {
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "atOnce": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rateLimitedMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reusedFrom": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "cost": {
+          "$ref": "common.schema.json#/$defs/money"
+        },
+        "error": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "upload": {
+      "type": "object",
+      "required": [
+        "files",
+        "bytes"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heldFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sentFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sentBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startedAt": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "measuredBy": {
+          "enum": [
+            "worker",
+            "site"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

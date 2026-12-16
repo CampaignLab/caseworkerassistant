@@ -1,0 +1,248 @@
+{
+  "about": "Campaign's fixed casework categories for the exercise: the kinds of local problem a candidate's office is sent in the Vale of Glamorgan, each with the public body that handles it, how it is usually reached, and how many working days to wait before chasing. The routes are general descriptions, not checked contact details. For a run set elsewhere (its constituency dossier names another place), a category's elsewhere gives who handles it and how in words that fit any area, so no Vale body comes with it.",
+  "categories": [
+    {
+      "id": "roads",
+      "name": "Roads and pavements",
+      "examples": "potholes, broken pavements, gritting, road signs",
+      "handledBy": "Vale of Glamorgan Council, highways",
+      "route": "the council's online report form or its contact centre",
+      "chaseAfterDays": 10,
+      "keywords": [
+        "pothole",
+        "pavement",
+        "road",
+        "gritting",
+        "kerb"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council, highways"
+      }
+    },
+    {
+      "id": "streetlights",
+      "name": "Street lighting",
+      "examples": "a light out, a light on all day",
+      "handledBy": "Vale of Glamorgan Council, highways",
+      "route": "the council's online report form",
+      "chaseAfterDays": 10,
+      "keywords": [
+        "streetlight",
+        "street light",
+        "lamp",
+        "dark"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council, highways"
+      }
+    },
+    {
+      "id": "waste",
+      "name": "Bins and fly-tipping",
+      "examples": "missed collections, fly-tipping, overflowing litter bins",
+      "handledBy": "Vale of Glamorgan Council, waste services",
+      "route": "the council's online report form or its contact centre",
+      "chaseAfterDays": 5,
+      "keywords": [
+        "bin",
+        "fly-tip",
+        "flytip",
+        "dumped",
+        "rubbish",
+        "litter",
+        "mattress",
+        "rubble"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council, waste services"
+      }
+    },
+    {
+      "id": "housing",
+      "name": "Council housing",
+      "examples": "repairs, damp and mould, allocations",
+      "handledBy": "Vale of Glamorgan Council, housing",
+      "route": "the council's housing repairs line or the tenant's housing officer",
+      "chaseAfterDays": 10,
+      "keywords": [
+        "council flat",
+        "council house",
+        "damp",
+        "mould",
+        "repairs line",
+        "housing officer"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council or the housing association that owns the home"
+      }
+    },
+    {
+      "id": "private-housing",
+      "name": "Private rented housing",
+      "examples": "a landlord who will not repair, an unsafe home",
+      "handledBy": "Shared Regulatory Services (Vale, Cardiff and Bridgend councils)",
+      "route": "the council's private housing team",
+      "chaseAfterDays": 15,
+      "keywords": [
+        "landlord",
+        "letting agent",
+        "rented"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council's private housing team"
+      }
+    },
+    {
+      "id": "antisocial",
+      "name": "Antisocial behaviour",
+      "examples": "nuisance groups, vandalism, noise from a street",
+      "handledBy": "South Wales Police and the council's community safety team",
+      "route": "101 or the police's online report, and the council's community safety team",
+      "chaseAfterDays": 10,
+      "keywords": [
+        "lads",
+        "bikes",
+        "gangs",
+        "vandal",
+        "antisocial",
+        "drunk",
+        "noise"
+      ],
+      "elsewhere": {
+        "handledBy": "the local police and the council's community safety team"
+      }
+    },
+    {
+      "id": "crime",
+      "name": "Crime and policing",
+      "examples": "a crime reported with no response, visible policing",
+      "handledBy": "South Wales Police",
+      "route": "101 or the police's online report; 999 in an emergency",
+      "chaseAfterDays": 10,
+      "keywords": [
+        "police",
+        "crime",
+        "burgl",
+        "stolen",
+        "knife",
+        "attack"
+      ],
+      "elsewhere": {
+        "handledBy": "the local police"
+      }
+    },
+    {
+      "id": "health",
+      "name": "GP and hospital access",
+      "examples": "getting a GP appointment, waiting lists",
+      "handledBy": "Cardiff and Vale University Health Board",
+      "route": "the health board's concerns team",
+      "chaseAfterDays": 20,
+      "keywords": [
+        "gp",
+        "doctor",
+        "hospital appointment",
+        "waiting list",
+        "surgery",
+        "dentist"
+      ],
+      "elsewhere": {
+        "handledBy": "the local NHS, through the GP practice and its patient advice service",
+        "route": "the GP practice's complaints process, or the local NHS patient advice service"
+      }
+    },
+    {
+      "id": "schools",
+      "name": "Schools and admissions",
+      "examples": "a school place, transport to school, building condition",
+      "handledBy": "Vale of Glamorgan Council, education",
+      "route": "the council's admissions or learning and skills team",
+      "chaseAfterDays": 15,
+      "keywords": [
+        "school",
+        "pupil",
+        "admission",
+        "teacher"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council, education"
+      }
+    },
+    {
+      "id": "buses",
+      "name": "Buses and trains",
+      "examples": "a cut route, late services, the station",
+      "handledBy": "Transport for Wales and the bus operator, with the council for supported routes",
+      "route": "the operator's customer services, and the council's transport team for supported routes",
+      "chaseAfterDays": 15,
+      "keywords": [
+        "bus",
+        "train",
+        "station",
+        "timetable"
+      ],
+      "elsewhere": {
+        "handledBy": "the bus operator, with the council for supported routes"
+      }
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "examples": "an application next door, building without permission",
+      "handledBy": "Vale of Glamorgan Council, planning",
+      "route": "comments on the application on the council's planning portal, or its enforcement team",
+      "chaseAfterDays": 20,
+      "keywords": [
+        "planning",
+        "extension",
+        "application",
+        "building work"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council, planning"
+      }
+    },
+    {
+      "id": "flooding",
+      "name": "Flooding and drainage",
+      "examples": "blocked drains, a flooded road, river flooding",
+      "handledBy": "Vale of Glamorgan Council (drains and surface water) and Natural Resources Wales (rivers and the sea)",
+      "route": "the council's contact centre, or Natural Resources Wales's incident line",
+      "chaseAfterDays": 5,
+      "keywords": [
+        "flood",
+        "drain",
+        "drainage",
+        "river"
+      ],
+      "elsewhere": {
+        "handledBy": "the local council (drains and surface water) and the Environment Agency, or Natural Resources Wales in Wales (rivers and the sea)",
+        "route": "the council's contact centre, or the floodline for river and sea flooding"
+      }
+    },
+    {
+      "id": "benefits",
+      "name": "Benefits",
+      "examples": "Universal Credit, PIP, a sanction",
+      "handledBy": "the Department for Work and Pensions",
+      "route": "the claimant's journal or the DWP helpline; the MP's office can raise a case",
+      "chaseAfterDays": 15,
+      "keywords": [
+        "universal credit",
+        "pip",
+        "benefit",
+        "sanction",
+        "dwp"
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Something else",
+      "examples": "anything not above",
+      "handledBy": "whichever body the candidate's office finds is right",
+      "route": "the body the candidate's office finds",
+      "chaseAfterDays": 10,
+      "keywords": []
+    }
+  ]
+}

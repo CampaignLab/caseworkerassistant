@@ -1,0 +1,1639 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/dossier.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "kind",
+    "name",
+    "invented",
+    "links",
+    "facts",
+    "exposureNotes",
+    "created",
+    "change"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "dossier/0.7.0",
+        "dossier/0.10.0",
+        "dossier/0.12.0"
+      ]
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,8}$"
+    },
+    "previousVersion": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,8}$"
+    },
+    "kind": {
+      "$ref": "#/$defs/dossierKind"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "invented": {
+      "type": "boolean"
+    },
+    "consent": {
+      "$ref": "#/$defs/consent"
+    },
+    "identifiers": {
+      "$ref": "#/$defs/identifiers"
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dossierFact"
+      }
+    },
+    "exposureNotes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dossierExposureNote"
+      }
+    },
+    "created": {
+      "$ref": "#/$defs/stamp"
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "what",
+        "by",
+        "at"
+      ],
+      "properties": {
+        "what": {
+          "enum": [
+            "created",
+            "fact-added",
+            "fact-changed",
+            "fact-checked",
+            "link-added",
+            "links-added",
+            "exposure-note-added",
+            "consent-given",
+            "deletion",
+            "researched"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "not": {
+              "const": "place"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "identifiers": {
+            "type": "object",
+            "properties": {
+              "point": false,
+              "postcode": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "person"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "identifiers": {
+            "type": "object",
+            "properties": {
+              "towns": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "const": "dossier/0.7.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "identifiers": false,
+          "change": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "not": {
+                  "const": "researched"
+                }
+              }
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "enum": [
+                      "registered-interest",
+                      "location",
+                      "statement",
+                      "vote",
+                      "statistic"
+                    ]
+                  }
+                },
+                "check": {
+                  "type": "object",
+                  "properties": {
+                    "bySource": false
+                  }
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "licence": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "const": "dossier/0.10.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "enum": [
+                      "statement",
+                      "vote",
+                      "statistic"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "not": {
+              "const": "person"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "consent": false,
+          "exposureNotes": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "person"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "const": "office-address"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "invented": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "consent": false,
+          "exposureNotes": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/inventedSource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/$defs/researchSource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "consent"
+          ],
+          "properties": {
+            "consent": {
+              "type": "object",
+              "properties": {
+                "personalLife": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "$ref": "#/$defs/personalLifeKind"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "dossierKind": {
+      "enum": [
+        "person",
+        "place",
+        "organisation"
+      ]
+    },
+    "identifiers": {
+      "type": "object",
+      "properties": {
+        "ukParliamentMember": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ukParliamentConstituency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mapitArea": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "point": {
+          "type": "object",
+          "required": [
+            "lat",
+            "lon"
+          ],
+          "properties": {
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "lon": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "additionalProperties": false
+        },
+        "postcode": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{1,2}[0-9][A-Za-z0-9]? ?[0-9][A-Za-z]{2}$"
+        },
+        "towns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "mapitCommunity"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "mapitCommunity": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stamp": {
+      "type": "object",
+      "required": [
+        "by",
+        "at"
+      ],
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "personalLife",
+        "who",
+        "given",
+        "meeting"
+      ],
+      "properties": {
+        "personalLife": {
+          "const": true
+        },
+        "who": {
+          "enum": [
+            "stakeholder",
+            "volunteer"
+          ]
+        },
+        "given": {
+          "$ref": "#/$defs/stamp"
+        },
+        "meeting": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "kind",
+        "to"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/linkKind"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "factId": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "linkKind": {
+      "enum": [
+        "represents",
+        "leads",
+        "is-in",
+        "runs",
+        "member-of",
+        "works-for",
+        "covers",
+        "owned-by",
+        "other"
+      ]
+    },
+    "factKind": {
+      "enum": [
+        "official-name",
+        "public-role",
+        "office-holder",
+        "party",
+        "area",
+        "election-result",
+        "composition",
+        "next-election",
+        "website",
+        "outlet",
+        "office-address",
+        "note",
+        "registered-interest",
+        "location",
+        "statement",
+        "vote",
+        "statistic",
+        "home-address",
+        "family",
+        "routine",
+        "personal-phone",
+        "personal-email",
+        "date-of-birth",
+        "health",
+        "vehicle"
+      ]
+    },
+    "personalLifeKind": {
+      "enum": [
+        "home-address",
+        "family",
+        "routine",
+        "personal-phone",
+        "personal-email",
+        "date-of-birth",
+        "health",
+        "vehicle"
+      ]
+    },
+    "researchSource": {
+      "type": "object",
+      "$ref": "common.schema.json#/$defs/source",
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      }
+    },
+    "inventedSource": {
+      "type": "object",
+      "required": [
+        "invented",
+        "by",
+        "at"
+      ],
+      "properties": {
+        "invented": {
+          "const": true
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "dossierFact": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "claim",
+        "value",
+        "source",
+        "check",
+        "shelfLife",
+        "changedIn"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/factKind"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "value": {},
+        "source": {},
+        "check": {
+          "$ref": "common.schema.json#/$defs/check"
+        },
+        "shelfLife": {
+          "type": "object",
+          "required": [
+            "until"
+          ],
+          "properties": {
+            "until": {
+              "type": "string",
+              "format": "date"
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "changedIn": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$"
+        },
+        "research": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "at"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "searched",
+                  "fetched",
+                  "read",
+                  "asked"
+                ]
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "at": {
+                "$ref": "common.schema.json#/$defs/timestamp"
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "official-name"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/officialName"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "public-role"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/publicRole"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "office-holder"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/officeHolder"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "party"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/party"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "area"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/area"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "election-result"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/electionResult"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "composition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/composition"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "next-election"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/nextElection"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "website"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/website"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "outlet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/outlet"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "office-address"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/officeAddress"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "note"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/note"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "registered-interest"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/registeredInterest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "location"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/location"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "statement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/statement"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "vote"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/vote"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "statistic"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/values/statistic"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/personalLifeKind"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "object",
+                  "array"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "values": {
+      "officialName": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "welsh": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "publicRole": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "organisation": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "since": {
+            "$ref": "#/$defs/values/partialDate"
+          },
+          "until": {
+            "$ref": "#/$defs/values/partialDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "officeHolder": {
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "party": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "since": {
+            "$ref": "#/$defs/values/partialDate"
+          },
+          "dossier": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "party": {
+        "type": "object",
+        "required": [
+          "party"
+        ],
+        "properties": {
+          "party": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "area": {
+        "type": "object",
+        "required": [
+          "places"
+        ],
+        "properties": {
+          "places": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "largest": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "electionResult": {
+        "type": "object",
+        "required": [
+          "election",
+          "date",
+          "results"
+        ],
+        "properties": {
+          "election": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "date": {
+            "$ref": "#/$defs/values/partialDate"
+          },
+          "winner": {
+            "type": "object",
+            "required": [
+              "party"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "party": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "gainFrom": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "majority": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "results": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "party"
+              ],
+              "properties": {
+                "party": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "candidate": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "sharePercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "votes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "composition": {
+        "type": "object",
+        "required": [
+          "seats",
+          "byParty"
+        ],
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "byParty": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "party",
+                "seats"
+              ],
+              "properties": {
+                "party": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "control": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      },
+      "nextElection": {
+        "type": "object",
+        "required": [
+          "election",
+          "date"
+        ],
+        "properties": {
+          "election": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "date": {
+            "$ref": "#/$defs/values/partialDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "website": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outlet": {
+        "type": "object",
+        "required": [
+          "name",
+          "medium"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "medium": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "print",
+                "online",
+                "radio",
+                "television"
+              ]
+            }
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        },
+        "additionalProperties": false
+      },
+      "officeAddress": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "building": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      },
+      "note": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false
+      },
+      "registeredInterest": {
+        "type": "object",
+        "required": [
+          "category",
+          "registered"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "categoryNumber": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "registered": {
+            "$ref": "#/$defs/values/partialDate"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "paymentType": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "received": {
+            "$ref": "#/$defs/values/partialDate"
+          },
+          "donors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "status": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "additionalProperties": false,
+              "if": {
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "pattern": "[Ii][Nn][Dd][Ii][Vv][Ii][Dd][Uu][Aa][Ll]",
+                    "not": {
+                      "type": "string",
+                      "pattern": "^\\s*[Nn][Oo][Tt]\\s"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "name": false
+                }
+              }
+            }
+          },
+          "visit": {
+            "type": "object",
+            "properties": {
+              "purpose": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "start": {
+                "$ref": "#/$defs/values/partialDate"
+              },
+              "end": {
+                "$ref": "#/$defs/values/partialDate"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "location": {
+        "type": "object",
+        "required": [
+          "place"
+        ],
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "constituency": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "council": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "ward": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "community": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "statement": {
+        "type": "object",
+        "required": [
+          "date",
+          "debate",
+          "excerpt"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "house": {
+            "enum": [
+              "Commons",
+              "Lords"
+            ]
+          },
+          "debate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "hansardId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "excerpt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false
+      },
+      "vote": {
+        "type": "object",
+        "required": [
+          "divisionId",
+          "date",
+          "title",
+          "vote"
+        ],
+        "properties": {
+          "divisionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "house": {
+            "enum": [
+              "Commons",
+              "Lords"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "vote": {
+            "enum": [
+              "aye",
+              "no"
+            ]
+          },
+          "ayes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "statistic": {
+        "type": "object",
+        "required": [
+          "measure",
+          "value",
+          "unit",
+          "area",
+          "period",
+          "dataset"
+        ],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "areaCode": {
+            "type": "string",
+            "pattern": "^[EKNSW][0-9]{8}$"
+          },
+          "period": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "dataset": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "comparison": {
+            "type": "object",
+            "required": [
+              "area",
+              "value"
+            ],
+            "properties": {
+              "area": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "areaCode": {
+                "type": "string",
+                "pattern": "^[EKNSW][0-9]{8}$"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "partialDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}(-[0-1][0-9](-[0-3][0-9])?)?$"
+      }
+    },
+    "dossierExposureNote": {
+      "type": "object",
+      "required": [
+        "meeting",
+        "note"
+      ],
+      "properties": {
+        "meeting": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "note": {
+          "$ref": "exposure-note.schema.json"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

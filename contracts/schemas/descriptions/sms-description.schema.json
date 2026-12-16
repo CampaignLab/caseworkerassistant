@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/sms-description.schema.json",
+  "type": "object",
+  "required": [
+    "from",
+    "text",
+    "realPeople"
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1600
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "text",
+        "lifelike"
+      ]
+    }
+  }
+}

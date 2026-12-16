@@ -1,0 +1,949 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/author-job.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "jobId",
+    "step",
+    "brief",
+    "shape",
+    "author",
+    "askedBy",
+    "askedAt",
+    "state"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "author-job/0.21.0",
+        "author-job/0.22.0",
+        "author-job/0.24.1",
+        "author-job/0.28.0",
+        "author-job/0.36.0",
+        "author-job/0.38.0",
+        "author-job/0.42.0",
+        "author-job/0.43.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "step": {
+      "enum": [
+        "suggest",
+        "draft"
+      ]
+    },
+    "brief": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "enum": [
+            "real",
+            "invented"
+          ]
+        },
+        "event": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "stakeholder": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "include": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "avoid": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "facts": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {}
+        },
+        "article": {
+          "type": "object",
+          "required": [
+            "outlet",
+            "text"
+          ],
+          "properties": {
+            "outlet": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                }
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "headline": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                }
+              ],
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "text": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                }
+              ],
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          },
+          "additionalProperties": false
+        },
+        "longestVideoSeconds": {
+          "$ref": "common.schema.json#/$defs/longestVideoSeconds"
+        }
+      },
+      "additionalProperties": false
+    },
+    "shape": {
+      "type": "object",
+      "required": [
+        "scenario",
+        "repository",
+        "path",
+        "commit"
+      ],
+      "properties": {
+        "scenario": {
+          "$ref": "common.schema.json#/$defs/versionedRef"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 300
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,300}$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "author": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "live": {
+      "type": "object",
+      "required": [
+        "deck",
+        "level"
+      ],
+      "properties": {
+        "deck": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "canary": {
+          "const": true
+        },
+        "placeGiven": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "idea": {
+      "type": "object",
+      "required": [
+        "title",
+        "story"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "story": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 3000
+        }
+      },
+      "additionalProperties": false
+    },
+    "suggestedBy": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "askedBy": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "askedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "claimed",
+        "writing",
+        "ready",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "claimedBy": {
+      "type": "object",
+      "required": [
+        "worker",
+        "at"
+      ],
+      "properties": {
+        "worker": {
+          "$ref": "common.schema.json#/$defs/worker"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "story"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "story": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 3000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "draft": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "progress": {
+      "$ref": "common.schema.json#/$defs/authorProgress"
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "$ref": "common.schema.json#/$defs/authorChange"
+      }
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "draft"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "idea"
+            ]
+          },
+          {
+            "required": [
+              "live"
+            ]
+          }
+        ],
+        "not": {
+          "required": [
+            "ideas"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "idea"
+              ]
+            },
+            {
+              "required": [
+                "suggestedBy"
+              ]
+            },
+            {
+              "required": [
+                "draft"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {},
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "ideas"
+              ]
+            },
+            {
+              "required": [
+                "draft"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "author-job/0.21.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "brief": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "article"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.24.1",
+              "author-job/0.28.0",
+              "author-job/0.36.0",
+              "author-job/0.38.0",
+              "author-job/0.42.0",
+              "author-job/0.43.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "brief": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/publicRoleFact"
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "brief": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/lineFact"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.21.0",
+              "author-job/0.22.0",
+              "author-job/0.24.1"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "brief": {
+            "type": "object",
+            "not": {
+              "required": [
+                "longestVideoSeconds"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "live"
+        ]
+      },
+      "then": {
+        "properties": {
+          "step": {
+            "const": "draft"
+          },
+          "brief": {
+            "type": "object",
+            "required": [
+              "kind",
+              "event"
+            ],
+            "properties": {
+              "kind": {
+                "const": "invented"
+              }
+            },
+            "not": {
+              "required": [
+                "article"
+              ]
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "suggestedBy"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "progress"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "writing"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "changes"
+        ]
+      },
+      "then": {
+        "properties": {
+          "step": {
+            "const": "draft"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.21.0",
+              "author-job/0.22.0",
+              "author-job/0.24.1",
+              "author-job/0.28.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "live"
+              ]
+            },
+            {
+              "required": [
+                "progress"
+              ]
+            },
+            {
+              "required": [
+                "changes"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.38.0",
+              "author-job/0.42.0",
+              "author-job/0.43.0"
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "live"
+        ]
+      },
+      "then": {},
+      "else": {
+        "properties": {
+          "brief": {
+            "type": "object",
+            "required": [
+              "place"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.21.0",
+              "author-job/0.22.0",
+              "author-job/0.24.1",
+              "author-job/0.28.0",
+              "author-job/0.36.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "progress": {
+            "type": "object",
+            "not": {
+              "required": [
+                "place"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.21.0",
+              "author-job/0.22.0",
+              "author-job/0.24.1",
+              "author-job/0.28.0",
+              "author-job/0.36.0",
+              "author-job/0.38.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "live": {
+            "type": "object",
+            "not": {
+              "required": [
+                "canary"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "author-job/0.21.0",
+              "author-job/0.22.0",
+              "author-job/0.24.1",
+              "author-job/0.28.0",
+              "author-job/0.36.0",
+              "author-job/0.38.0",
+              "author-job/0.42.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "changes"
+              ],
+              "properties": {
+                "changes": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "stage"
+                    ],
+                    "properties": {
+                      "stage": {
+                        "const": "call"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "live"
+              ],
+              "properties": {
+                "live": {
+                  "type": "object",
+                  "required": [
+                    "placeGiven"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "progress"
+              ],
+              "properties": {
+                "progress": {
+                  "type": "object",
+                  "required": [
+                    "place"
+                  ],
+                  "properties": {
+                    "place": {
+                      "type": "object",
+                      "required": [
+                        "how"
+                      ],
+                      "properties": {
+                        "how": {
+                          "const": "given"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "lineFact": {
+      "type": "string",
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/plainText"
+        }
+      ],
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "publicRoleFact": {
+      "type": "object",
+      "required": [
+        "holder",
+        "role",
+        "body",
+        "source"
+      ],
+      "properties": {
+        "holder": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "body": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "since": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "source": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/run-settings.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "runId",
+    "fidelity",
+    "deliveryFidelity",
+    "components"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "run-settings/0.4.0",
+        "run-settings/0.7.0"
+      ]
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "stakeholder": {
+      "$ref": "common.schema.json#/$defs/stakeholder"
+    },
+    "fidelity": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/mediaType"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/fidelity"
+      }
+    },
+    "deliveryFidelity": {
+      "$ref": "common.schema.json#/$defs/deliveryFidelity"
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "implementation",
+          "url"
+        ],
+        "properties": {
+          "implementation": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "descriptor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeLimitMs": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "renderers": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/mediaType"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/renderer"
+      }
+    },
+    "renderersByComponent": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/mediaType"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "$ref": "#/$defs/rendererChoice",
+          "unevaluatedProperties": false
+        }
+      }
+    },
+    "renderersByOutput": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/$defs/rendererChoice"
+          }
+        ],
+        "required": [
+          "mediaType"
+        ],
+        "properties": {
+          "mediaType": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "frozenBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "run-settings/0.4.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "scenario"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "renderersByComponent"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "renderersByOutput"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "renderersByOutput"
+        ]
+      },
+      "then": {
+        "required": [
+          "scenario"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "renderer": {
+      "type": "object",
+      "required": [
+        "name",
+        "implementation",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "implementation": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "timeLimitMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "rendererChoice": {
+      "type": "object",
+      "required": [
+        "name",
+        "implementation",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/renderer/properties/name"
+        },
+        "implementation": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "url": {
+          "$ref": "#/$defs/renderer/properties/url"
+        },
+        "timeLimitMs": {
+          "$ref": "#/$defs/renderer/properties/timeLimitMs"
+        },
+        "fidelity": {
+          "$ref": "common.schema.json#/$defs/fidelity"
+        }
+      }
+    }
+  }
+}

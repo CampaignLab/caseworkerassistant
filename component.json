@@ -1,0 +1,50 @@
+{
+  "contractsVersion": "0.44.0",
+  "name": "casework-assistant",
+  "title": "Casework assistant",
+  "kind": "demo-only",
+  "does": "A voter raises a local problem; it is put in one of fourteen fixed categories, the public body that handles it named, a reply from the candidate drafted, the day to chase set and the campaign's angle on it noted, as a document per case. The categories, the bodies, how to reach them and the chase dates are in code; the model picks the category and writes the words. Invented residents and candidates only.",
+  "repository": "https://github.com/CampaignLab/caseworkerassistant",
+  "version": "0.2.0",
+  "inputs": {
+    "schema": "schemas/inputs.schema.json"
+  },
+  "describes": [
+    "document"
+  ],
+  "emits": [
+    "thought",
+    "wrote"
+  ],
+  "implementations": [
+    {
+      "name": "minimum-viable",
+      "minimumViable": true,
+      "how": "One Claude call (claude-opus-4-8, the adversary's model, structured output, one slot per case with its own decline) choosing each case's category from the fixed list and writing the candidate's reply, what to chase and the campaign's angle; the body, its route and the chase date (working days from the day it came in) are worked out in code, and a sentence with a number the case does not have is taken out; a case declined or left out is asked once more.",
+      "costPerRun": {
+        "amount": 0.05,
+        "currency": "USD",
+        "basis": "one call a run (four cases), about 2,600 input and 1,350 output tokens at $5 and $25 a million"
+      }
+    },
+    {
+      "name": "offline",
+      "minimumViable": false,
+      "how": "No model: the category by its keywords, with a stock reply. For tests, and for building a run with no key.",
+      "costPerRun": {
+        "amount": 0,
+        "currency": "USD",
+        "basis": "no paid services"
+      }
+    }
+  ],
+  "context": {
+    "formats": [
+      "document-description/0.2.0",
+      "social-post-description/0.2.0",
+      "social-post-description/0.3.0",
+      "video-description/0.2.0"
+    ],
+    "uses": "Reads the story so far, so the replies and angles fit what is happening today."
+  }
+}

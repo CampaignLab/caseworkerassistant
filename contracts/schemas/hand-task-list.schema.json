@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/hand-task-list.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "showId",
+    "at",
+    "counts",
+    "tasks"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "hand-task-list/0.9.0",
+        "hand-task-list/0.10.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "showId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/listedTask"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "format": {
+        "const": "hand-task-list/0.9.0"
+      }
+    },
+    "required": [
+      "format"
+    ]
+  },
+  "then": {
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "task": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "const": "failed"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "required": [
+        "total",
+        "done",
+        "open",
+        "secondsLeft"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secondsLeft": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "listedTask": {
+      "type": "object",
+      "required": [
+        "task",
+        "state"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "hand-task.schema.json"
+        },
+        "state": {
+          "enum": [
+            "open",
+            "started",
+            "done",
+            "reopened"
+          ]
+        },
+        "answer": {
+          "$ref": "hand-task-answer.schema.json#/$defs/given"
+        },
+        "reopened": {
+          "type": "object",
+          "required": [
+            "jobId",
+            "at",
+            "reason"
+          ],
+          "properties": {
+            "jobId": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            },
+            "reason": {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/plainText"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "inRun": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "open"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "answer"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "answer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "started"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "done",
+                  "reopened"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "reopened"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reopened"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reopened"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "done"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "inRun"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

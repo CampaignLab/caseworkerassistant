@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/worker-arming.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "armed"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "worker-arming/0.36.0",
+        "worker-arming/0.38.0"
+      ]
+    },
+    "armed": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "deck",
+        "shape",
+        "level",
+        "since",
+        "until"
+      ],
+      "properties": {
+        "deck": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "place": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/plainText"
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "shape": {
+          "$ref": "common.schema.json#/$defs/versionedRef"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        },
+        "since": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "until": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "worker-arming/0.36.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "armed": {
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "place"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

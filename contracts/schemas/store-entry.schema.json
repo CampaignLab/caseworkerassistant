@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/store-entry.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "key",
+    "kind",
+    "madeIn",
+    "madeOn",
+    "response"
+  ],
+  "properties": {
+    "format": {
+      "const": "store-entry/0.34.0"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "call",
+        "render"
+      ]
+    },
+    "madeIn": {
+      "type": "object",
+      "required": [
+        "runId",
+        "requestId",
+        "at"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "requestId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "madeOn": {
+      "$ref": "common.schema.json#/$defs/name"
+    },
+    "response": {},
+    "gaps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "size",
+        "mediaType"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mediaType": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-z]+/[A-Za-z0-9][A-Za-z0-9.+-]*$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "call"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "response": {
+            "allOf": [
+              {
+                "$ref": "component-response.schema.json"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "const": "ok"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "file"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "render"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "file"
+        ],
+        "properties": {
+          "response": {
+            "allOf": [
+              {
+                "$ref": "render-response.schema.json"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "file",
+                  "asset"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "ok"
+                  },
+                  "file": {
+                    "type": "object",
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "base64"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "url"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "gaps"
+          ]
+        }
+      }
+    }
+  ]
+}

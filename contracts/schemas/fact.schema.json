@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/fact.schema.json",
+  "type": "object",
+  "required": [
+    "id",
+    "dossier",
+    "claim",
+    "value",
+    "source",
+    "check",
+    "shelfLife"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "dossier": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "value": {
+      "type": [
+        "string",
+        "number",
+        "boolean",
+        "object",
+        "array"
+      ]
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "check": {
+      "$ref": "common.schema.json#/$defs/check"
+    },
+    "shelfLife": {
+      "type": "object",
+      "properties": {
+        "until": {
+          "type": "string",
+          "format": "date"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "foundBy": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}

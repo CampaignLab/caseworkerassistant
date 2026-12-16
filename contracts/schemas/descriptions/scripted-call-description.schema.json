@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/scripted-call-description.schema.json",
+  "type": "object",
+  "required": [
+    "caller",
+    "voice",
+    "turns",
+    "realPeople"
+  ],
+  "properties": {
+    "caller": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "voice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "says"
+            ],
+            "properties": {
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "durationMs": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "pauseMs"
+            ],
+            "properties": {
+              "pauseMs": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "synthetic",
+        "cast"
+      ]
+    }
+  }
+}

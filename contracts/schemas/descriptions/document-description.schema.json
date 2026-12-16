@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/document-description.schema.json",
+  "type": "object",
+  "required": [
+    "kind",
+    "title",
+    "sections",
+    "realPeople"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "briefing",
+        "press-release",
+        "statement",
+        "letter",
+        "leaflet",
+        "minutes",
+        "planning-document",
+        "report",
+        "web-page",
+        "other"
+      ]
+    },
+    "kindName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "from": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "dated": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "paragraphs"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "paragraphs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "watermark": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "other"
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "then": {
+    "required": [
+      "kindName"
+    ]
+  },
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "plain",
+        "designed"
+      ]
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/social-post-description.schema.json",
+  "type": "object",
+  "required": [
+    "platform",
+    "account",
+    "text",
+    "realPeople"
+  ],
+  "properties": {
+    "platform": {
+      "enum": [
+        "x",
+        "facebook",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "telegram",
+        "bluesky",
+        "threads",
+        "reddit",
+        "other"
+      ]
+    },
+    "platformName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "account": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 5000
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/media"
+      }
+    },
+    "engagement": {
+      "type": "object",
+      "properties": {
+        "likes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shares": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "views": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "postedAgo": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/comment"
+      }
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "platform": {
+        "const": "other"
+      }
+    },
+    "required": [
+      "platform"
+    ]
+  },
+  "then": {
+    "required": [
+      "platformName"
+    ]
+  },
+  "$defs": {
+    "comment": {
+      "type": "object",
+      "required": [
+        "account",
+        "text"
+      ],
+      "properties": {
+        "account": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "handle": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "postedAgo": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "likes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "card",
+        "lifelike"
+      ]
+    },
+    "media": {
+      "type": "object",
+      "required": [
+        "mediaType",
+        "shows"
+      ],
+      "properties": {
+        "mediaType": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document"
+          ]
+        },
+        "shows": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "assetId": {
+          "$ref": "../common.schema.json#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

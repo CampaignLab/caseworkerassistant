@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/script-version.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "scenario",
+    "script",
+    "git",
+    "directors",
+    "answers",
+    "changes",
+    "state",
+    "writtenAt"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "script-version/0.14.0",
+        "script-version/0.16.0",
+        "script-version/0.19.0",
+        "script-version/0.20.0",
+        "script-version/0.21.0",
+        "script-version/0.28.0"
+      ]
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "script": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "git": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 300
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,300}$"
+        },
+        "pullRequest": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parent": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "parentCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "directors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "version"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "common.schema.json#/$defs/directorRole"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 3
+    },
+    "answers": {
+      "type": "object",
+      "required": [
+        "instructions",
+        "feedback"
+      ],
+      "properties": {
+        "instructions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "feedback": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "words"
+        ],
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "words": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "role": {
+            "$ref": "common.schema.json#/$defs/directorRole"
+          },
+          "output": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "seconds": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "$ref": "common.schema.json#/$defs/sceneSeconds"
+              },
+              "after": {
+                "$ref": "common.schema.json#/$defs/sceneSeconds"
+              },
+              "mediaSeconds": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "rerender": {
+                "type": "boolean"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "before"
+                ]
+              },
+              {
+                "required": [
+                  "after"
+                ]
+              }
+            ],
+            "additionalProperties": false
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true,
+            "maxItems": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "failures",
+        "notes"
+      ],
+      "properties": {
+        "failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "check",
+              "by",
+              "words"
+            ],
+            "properties": {
+              "check": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 60
+              },
+              "by": {
+                "enum": [
+                  "checker",
+                  "plan"
+                ]
+              },
+              "words": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "fix": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "beat": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "output": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "cue": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "at": {
+                "$ref": "common.schema.json#/$defs/showTime"
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "uniqueItems": true,
+                "maxItems": 4
+              }
+            }
+          }
+        },
+        "redrafted": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "approved",
+        "discarded"
+      ]
+    },
+    "decided": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "at"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "writtenAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "bundle": {
+      "$ref": "common.schema.json#/$defs/bundleRef"
+    },
+    "runningTime": {
+      "type": "object",
+      "required": [
+        "before",
+        "after"
+      ],
+      "properties": {
+        "before": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "after": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        }
+      },
+      "additionalProperties": false
+    },
+    "longestVideoSeconds": {
+      "$ref": "common.schema.json#/$defs/longestVideoSeconds"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "draft"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "decided"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "decided"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "git": {
+            "type": "object",
+            "required": [
+              "commit"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "discarded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "git": {
+            "type": "object",
+            "required": [
+              "pullRequest"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "script-version/0.14.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "bundle"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "script-version/0.14.0",
+              "script-version/0.16.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "not": {
+          "required": [
+            "runningTime"
+          ],
+          "type": "object"
+        },
+        "properties": {
+          "changes": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "role"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "output"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "seconds"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "notes"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "changes": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "seconds"
+              ]
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "changes": {
+            "items": {
+              "if": {
+                "required": [
+                  "seconds"
+                ],
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "output"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "script-version/0.14.0",
+              "script-version/0.16.0",
+              "script-version/0.19.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "check": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "failed"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "required": [
+                    "redrafted"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "script-version/0.14.0",
+              "script-version/0.16.0",
+              "script-version/0.19.0",
+              "script-version/0.20.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "directors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "not": {
+                    "const": "author"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "script-version/0.14.0",
+              "script-version/0.16.0",
+              "script-version/0.19.0",
+              "script-version/0.20.0",
+              "script-version/0.21.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "longestVideoSeconds"
+          ]
+        }
+      }
+    }
+  ]
+}

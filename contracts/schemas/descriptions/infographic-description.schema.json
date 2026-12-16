@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/infographic-description.schema.json",
+  "type": "object",
+  "required": [
+    "point",
+    "chart",
+    "title",
+    "sourceLine",
+    "data",
+    "realPeople"
+  ],
+  "properties": {
+    "point": {
+      "$ref": "../common.schema.json#/$defs/plainText",
+      "minLength": 1,
+      "maxLength": 300,
+      "type": "string"
+    },
+    "chart": {
+      "enum": [
+        "bar",
+        "line",
+        "pie",
+        "big-number",
+        "table",
+        "map-choropleth"
+      ]
+    },
+    "mapShape": {
+      "enum": [
+        "geographic",
+        "hex"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "sourceLine": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "aspect": {
+      "enum": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "labels",
+        "series"
+      ],
+      "properties": {
+        "labels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 650,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "areas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 650,
+          "items": {
+            "type": "string",
+            "pattern": "^[EWSNK][0-9]{8}$"
+          }
+        },
+        "areaType": {
+          "enum": [
+            "ward",
+            "local-authority",
+            "westminster-constituency",
+            "senedd-constituency"
+          ]
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/series"
+          }
+        },
+        "fullRange": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "axes": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/xAxis"
+        },
+        "y": {
+          "$ref": "#/$defs/axis"
+        }
+      },
+      "additionalProperties": false
+    },
+    "highlight": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "twist": {
+      "$ref": "../common.schema.json#/$defs/plainText",
+      "minLength": 1,
+      "maxLength": 500,
+      "type": "string"
+    },
+    "channel": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "realPeople": {
+      "$ref": "../common.schema.json#/$defs/realPeople"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "enum": [
+              "pie",
+              "big-number",
+              "table",
+              "map-choropleth"
+            ]
+          }
+        },
+        "required": [
+          "chart"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "axes"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "const": "map-choropleth"
+          }
+        },
+        "required": [
+          "chart"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "areas",
+              "areaType"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "areas"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "areaType"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "enum": [
+              "pie",
+              "big-number",
+              "map-choropleth"
+            ]
+          }
+        },
+        "required": [
+          "chart"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "series": {
+                "type": "array",
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "const": "big-number"
+          }
+        },
+        "required": [
+          "chart"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "labels": {
+                "type": "array",
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "not": {
+              "const": "map-choropleth"
+            }
+          }
+        },
+        "required": [
+          "chart"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "mapShape"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mapShape": {
+            "const": "hex"
+          }
+        },
+        "required": [
+          "mapShape"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "areaType"
+            ],
+            "properties": {
+              "areaType": {
+                "const": "westminster-constituency"
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(E14|S14|W07|N05)[0-9]{6}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "chart": {
+            "const": "map-choropleth"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "areaType": {
+                "const": "westminster-constituency"
+              }
+            },
+            "required": [
+              "areaType"
+            ]
+          }
+        },
+        "required": [
+          "chart",
+          "data"
+        ]
+      },
+      "else": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "labels": {
+                "type": "array",
+                "maxItems": 200
+              },
+              "areas": {
+                "type": "array",
+                "maxItems": 200
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "maxItems": 200
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "fidelity": {
+      "enum": [
+        "placeholder",
+        "plain",
+        "designed",
+        "animated"
+      ]
+    },
+    "series": {
+      "type": "object",
+      "required": [
+        "name",
+        "unit",
+        "values"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 650,
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "value",
+                  "source"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/dataSource"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/dataSource"
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "source"
+          ]
+        },
+        {
+          "properties": {
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dataSource": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "fact"
+          ],
+          "properties": {
+            "fact": {
+              "$ref": "../common.schema.json#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "../common.schema.json#/$defs/source"
+        }
+      ]
+    },
+    "axis": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "xAxis": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

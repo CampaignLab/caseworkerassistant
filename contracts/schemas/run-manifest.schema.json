@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/run-manifest.schema.json",
+  "type": "object",
+  "required": [
+    "contractsVersion",
+    "runId",
+    "scenario",
+    "frozen",
+    "settings",
+    "dossiers",
+    "facts",
+    "assets",
+    "exposureNotes",
+    "substitutes",
+    "events",
+    "cueSheet"
+  ],
+  "properties": {
+    "contractsVersion": {
+      "enum": [
+        "0.3.0",
+        "0.4.0",
+        "0.5.0",
+        "0.6.0",
+        "0.7.0",
+        "0.7.1",
+        "0.8.0",
+        "0.9.0",
+        "0.10.0",
+        "0.11.0",
+        "0.11.1",
+        "0.12.0",
+        "0.13.0",
+        "0.14.0",
+        "0.14.1",
+        "0.14.2",
+        "0.15.0",
+        "0.16.0",
+        "0.17.0",
+        "0.18.0",
+        "0.19.0",
+        "0.20.0",
+        "0.20.1",
+        "0.21.0",
+        "0.22.0",
+        "0.23.0",
+        "0.24.0",
+        "0.24.1",
+        "0.25.0",
+        "0.25.1",
+        "0.26.0",
+        "0.26.1",
+        "0.27.0",
+        "0.28.0",
+        "0.30.0",
+        "0.30.1",
+        "0.32.0",
+        "0.33.0",
+        "0.34.0",
+        "0.35.0",
+        "0.36.0",
+        "0.37.0",
+        "0.37.1",
+        "0.38.0",
+        "0.39.0",
+        "0.40.0",
+        "0.40.1",
+        "0.41.0",
+        "0.42.0",
+        "0.43.0",
+        "0.44.0"
+      ]
+    },
+    "runId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "scenario": {
+      "$ref": "common.schema.json#/$defs/versionedRef"
+    },
+    "frozen": {
+      "type": "object",
+      "required": [
+        "at",
+        "by",
+        "golden"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "golden": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "fidelity",
+        "implementations",
+        "deliveryFidelity"
+      ],
+      "properties": {
+        "fidelity": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/fidelity"
+          }
+        },
+        "implementations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "stakeholder": {
+          "$ref": "common.schema.json#/$defs/stakeholder"
+        },
+        "deliveryFidelity": {
+          "$ref": "common.schema.json#/$defs/deliveryFidelity"
+        },
+        "renderers": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "name",
+              "implementation"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "common.schema.json#/$defs/name"
+              },
+              "implementation": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "renderersByComponent": {
+          "$ref": "common.schema.json#/$defs/renderersByComponent"
+        },
+        "renderersByOutput": {
+          "$ref": "common.schema.json#/$defs/renderersByOutput"
+        },
+        "choices": {
+          "$ref": "show-catalogue.schema.json#/$defs/madeChoices"
+        }
+      },
+      "additionalProperties": false
+    },
+    "dossiers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/versionedRef"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "fact.schema.json"
+      }
+    },
+    "inventedPeople": {
+      "$ref": "common.schema.json#/$defs/inventedPeople"
+    },
+    "trims": {
+      "$ref": "common.schema.json#/$defs/videoTrims"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "asset.schema.json"
+      }
+    },
+    "exposureNotes": {
+      "type": "array",
+      "items": {
+        "$ref": "exposure-note.schema.json"
+      }
+    },
+    "substitutes": {
+      "type": "array",
+      "items": {
+        "$ref": "substitute.schema.json"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "event.schema.json"
+      }
+    },
+    "cueSheet": {
+      "type": "object",
+      "required": [
+        "cues"
+      ],
+      "properties": {
+        "endsAt": {
+          "$ref": "common.schema.json#/$defs/showTime"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "cue.schema.json"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "contractsVersion": {
+            "enum": [
+              "0.3.0",
+              "0.4.0",
+              "0.5.0",
+              "0.6.0",
+              "0.7.0",
+              "0.7.1",
+              "0.8.0",
+              "0.9.0",
+              "0.10.0",
+              "0.11.0",
+              "0.11.1",
+              "0.12.0",
+              "0.13.0",
+              "0.14.0",
+              "0.14.1",
+              "0.14.2",
+              "0.15.0",
+              "0.16.0",
+              "0.17.0",
+              "0.18.0",
+              "0.19.0",
+              "0.20.0",
+              "0.20.1",
+              "0.21.0",
+              "0.22.0",
+              "0.23.0",
+              "0.24.0",
+              "0.24.1",
+              "0.25.0",
+              "0.25.1"
+            ]
+          }
+        },
+        "required": [
+          "contractsVersion"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "trims"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contractsVersion": {
+            "enum": [
+              "0.3.0",
+              "0.4.0",
+              "0.5.0",
+              "0.6.0",
+              "0.7.0",
+              "0.7.1",
+              "0.8.0",
+              "0.9.0",
+              "0.10.0",
+              "0.11.0",
+              "0.11.1",
+              "0.12.0",
+              "0.13.0",
+              "0.14.0",
+              "0.14.1",
+              "0.14.2",
+              "0.15.0"
+            ]
+          }
+        },
+        "required": [
+          "contractsVersion"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "inventedPeople"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contractsVersion": {
+            "enum": [
+              "0.3.0",
+              "0.4.0",
+              "0.5.0",
+              "0.6.0",
+              "0.7.0",
+              "0.7.1",
+              "0.8.0",
+              "0.9.0"
+            ]
+          }
+        },
+        "required": [
+          "contractsVersion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cueSheet": {
+            "type": "object",
+            "properties": {
+              "cues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "not": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "step"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "intent"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contractsVersion": {
+            "enum": [
+              "0.3.0",
+              "0.4.0",
+              "0.5.0",
+              "0.6.0",
+              "0.7.0",
+              "0.7.1",
+              "0.8.0"
+            ]
+          }
+        },
+        "required": [
+          "contractsVersion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "byHand"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "origin": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "uploaded"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "origin"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "not": {
+                    "const": "made-by-hand"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contractsVersion": {
+            "enum": [
+              "0.3.0",
+              "0.4.0",
+              "0.5.0",
+              "0.6.0"
+            ]
+          }
+        },
+        "required": [
+          "contractsVersion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cueSheet": {
+            "type": "object",
+            "properties": {
+              "cues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "not": {
+                    "required": [
+                      "storyTime"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "settings": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "renderers"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "renderersByComponent"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "renderersByOutput"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "choices"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

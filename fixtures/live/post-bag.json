@@ -1,0 +1,66 @@
+{
+  "contractsVersion": "0.11.0",
+  "requestId": "req-casework-live",
+  "runId": "vale-afternoon",
+  "beat": "The post bag",
+  "component": {
+    "name": "casework-assistant",
+    "implementation": "minimum-viable"
+  },
+  "inputs": {
+    "candidate": {
+      "name": "Gwen Prothero",
+      "area": "Llantwit Major"
+    },
+    "cases": [
+      {
+        "id": "case-damp",
+        "from": "Sian Morgan",
+        "where": "Llantwit Major",
+        "received": "2026-11-06",
+        "channel": "email",
+        "problem": "We have had damp and black mould in the back bedroom of our council flat since August. My little boy has asthma. I have rung the repairs line three times and nobody has come."
+      },
+      {
+        "id": "case-bus",
+        "from": "Dai Price",
+        "where": "Cowbridge",
+        "received": "2026-11-09",
+        "channel": "the doorstep",
+        "problem": "They've cut the evening bus to Cowbridge. I don't drive, and now I can't get back from my shift at the hospital."
+      },
+      {
+        "id": "case-park",
+        "from": "a resident",
+        "where": "Barry",
+        "received": "2026-11-09",
+        "channel": "Facebook",
+        "problem": "Since the attack nobody lets their kids play in the park by the Community Centre. There are lads on bikes there every night and the police never come."
+      },
+      {
+        "id": "case-flytip",
+        "from": "Owen Lloyd",
+        "where": "Llantwit Major",
+        "received": "2026-11-10",
+        "channel": "a phone call",
+        "problem": "Someone has dumped a pile of mattresses and rubble in the lane behind the shops. It's been there a fortnight."
+      }
+    ],
+    "story": "Several children were hurt in a knife attack at a summer club in Barry. Police have arrested a man and said nothing about who he is; rumours online say he came from the asylum hotel, which police have not confirmed.",
+    "realPeople": [
+      {
+        "name": "Kanishka Narayan",
+        "publicRole": "MP for the Vale of Glamorgan, Minister for AI"
+      }
+    ]
+  },
+  "fidelity": {
+    "document": "plain"
+  },
+  "dossiers": [],
+  "facts": [],
+  "stakeholder": {
+    "role": "Labour's national campaign director"
+  },
+  "timeLimitMs": 120000
+}

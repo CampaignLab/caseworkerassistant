@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/route-job.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "jobId",
+    "trigger",
+    "router",
+    "notes",
+    "destinations",
+    "askedAt",
+    "state"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "route-job/0.15.0",
+        "route-job/0.19.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "trigger": {
+      "enum": [
+        "session-ended",
+        "version-made",
+        "nightly",
+        "asked"
+      ]
+    },
+    "router": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "by",
+          "writtenAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plainText"
+              }
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "writtenAt": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "runId": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "at": {
+            "$ref": "common.schema.json#/$defs/showTime"
+          },
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "cueId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._~-]{0,127}$"
+          },
+          "dayTime": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "step": {
+            "enum": [
+              "event",
+              "observed",
+              "response",
+              "effects"
+            ]
+          },
+          "intent": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "seeing": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "where",
+                "title"
+              ],
+              "properties": {
+                "where": {
+                  "enum": [
+                    "First screen",
+                    "Second screen",
+                    "Phone",
+                    "Presenter"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "assetId": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "madeBy": {
+                  "$ref": "common.schema.json#/$defs/name"
+                },
+                "renderer": {
+                  "$ref": "common.schema.json#/$defs/name"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "scenario": {
+            "$ref": "common.schema.json#/$defs/versionedRef"
+          },
+          "script": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false
+          },
+          "project": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false
+          },
+          "director": {
+            "type": "object",
+            "required": [
+              "version"
+            ],
+            "properties": {
+              "bundle": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "role": {
+                "enum": [
+                  "author",
+                  "writer",
+                  "editor",
+                  "director"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "bundle"
+                ]
+              },
+              {
+                "required": [
+                  "role"
+                ]
+              }
+            ]
+          },
+          "route": {
+            "$ref": "note-route.schema.json"
+          },
+          "timing": {
+            "$ref": "common.schema.json#/$defs/timingHint"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "destinations": {
+      "type": "object",
+      "required": [
+        "scripts",
+        "projects",
+        "directors",
+        "repositories"
+      ],
+      "properties": {
+        "scripts": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "project": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "projects": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "directors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "version"
+            ],
+            "properties": {
+              "bundle": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "role": {
+                "enum": [
+                  "author",
+                  "writer",
+                  "editor",
+                  "director"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "anyOf": [
+              {
+                "required": [
+                  "bundle"
+                ]
+              },
+              {
+                "required": [
+                  "role"
+                ]
+              }
+            ]
+          }
+        },
+        "repositories": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "repository",
+              "what"
+            ],
+            "properties": {
+              "repository": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://github\\.com/CampaignLab/[A-Za-z0-9._-]+$",
+                "maxLength": 300
+              },
+              "what": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/plainText"
+                  }
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "askedBy": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "askedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "claimed",
+        "routing",
+        "ready",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "claimedBy": {
+      "type": "object",
+      "required": [
+        "worker",
+        "at"
+      ],
+      "properties": {
+        "worker": {
+          "$ref": "common.schema.json#/$defs/worker"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "routed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "state": {
+        "const": "failed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "error"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "error"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "route-job/0.15.0"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "notes": {
+            "items": {
+              "not": {
+                "required": [
+                  "timing"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

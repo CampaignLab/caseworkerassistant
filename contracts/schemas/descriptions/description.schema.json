@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/descriptions/description.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "body"
+  ],
+  "properties": {
+    "format": {
+      "type": "string",
+      "pattern": "^[a-z-]+-description/[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+    },
+    "body": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "video-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "video-description.schema.json",
+            "allOf": [
+              {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "shots"
+                  ],
+                  "properties": {
+                    "shots": {
+                      "type": "array",
+                      "contains": {
+                        "type": "object",
+                        "required": [
+                          "graphic"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "music"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "video-description/0.13.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "video-description.schema.json",
+            "allOf": [
+              {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "music"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "shots"
+                  ],
+                  "properties": {
+                    "shots": {
+                      "type": "array",
+                      "contains": {
+                        "type": "object",
+                        "required": [
+                          "graphic"
+                        ],
+                        "properties": {
+                          "graphic": {
+                            "type": "object",
+                            "required": [
+                              "kind"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "const": "work"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "video-description/0.23.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "video-description.schema.json",
+            "not": {
+              "type": "object",
+              "required": [
+                "shots"
+              ],
+              "properties": {
+                "shots": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "graphic"
+                    ],
+                    "properties": {
+                      "graphic": {
+                        "type": "object",
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "work"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "video-description/0.32.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "video-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "image-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "image-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "social-post-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "social-post-description.schema.json",
+            "not": {
+              "type": "object",
+              "required": [
+                "comments"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "social-post-description/0.3.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "social-post-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "document-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "document-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "sms-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "sms-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "email-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "email-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "whatsapp-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "whatsapp-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "push-notification-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "push-notification-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "scripted-call-description/0.2.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "scripted-call-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "audio-description/0.8.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "audio-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "infographic-description/0.11.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "infographic-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "slide-description/0.24.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "slide-description.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "pattern": "/[0-9]+\\.[0-9]+\\.[0-9]+$"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "format": {
+            "enum": [
+              "video-description/0.2.0",
+              "video-description/0.13.0",
+              "video-description/0.23.0",
+              "video-description/0.32.0",
+              "image-description/0.2.0",
+              "social-post-description/0.2.0",
+              "social-post-description/0.3.0",
+              "document-description/0.2.0",
+              "sms-description/0.2.0",
+              "email-description/0.2.0",
+              "whatsapp-description/0.2.0",
+              "push-notification-description/0.2.0",
+              "scripted-call-description/0.2.0",
+              "audio-description/0.8.0",
+              "infographic-description/0.11.0",
+              "slide-description/0.24.0"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "checkedFormat": {
+      "enum": [
+        "video-description/0.2.0",
+        "video-description/0.13.0",
+        "video-description/0.23.0",
+        "video-description/0.32.0",
+        "image-description/0.2.0",
+        "social-post-description/0.2.0",
+        "social-post-description/0.3.0",
+        "document-description/0.2.0",
+        "sms-description/0.2.0",
+        "email-description/0.2.0",
+        "whatsapp-description/0.2.0",
+        "push-notification-description/0.2.0",
+        "scripted-call-description/0.2.0",
+        "audio-description/0.8.0",
+        "infographic-description/0.11.0"
+      ]
+    },
+    "is-video": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "video"
+        },
+        "fidelity": {
+          "$ref": "video-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-image": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "image"
+        },
+        "fidelity": {
+          "$ref": "image-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-social-post": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "social-post"
+        },
+        "fidelity": {
+          "$ref": "social-post-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-document": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "document"
+        },
+        "fidelity": {
+          "$ref": "document-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-sms": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "sms"
+        },
+        "fidelity": {
+          "$ref": "sms-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-email": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "email"
+        },
+        "fidelity": {
+          "$ref": "email-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-whatsapp": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "whatsapp"
+        },
+        "fidelity": {
+          "$ref": "whatsapp-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-push-notification": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "push-notification"
+        },
+        "fidelity": {
+          "$ref": "push-notification-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-scripted-call": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "scripted-call"
+        },
+        "fidelity": {
+          "$ref": "scripted-call-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-audio": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "audio"
+        },
+        "fidelity": {
+          "$ref": "audio-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-infographic": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "infographic"
+        },
+        "fidelity": {
+          "$ref": "infographic-description.schema.json#/$defs/fidelity"
+        }
+      }
+    },
+    "is-slide": {
+      "type": "object",
+      "properties": {
+        "mediaType": {
+          "const": "slide"
+        },
+        "fidelity": {
+          "$ref": "slide-description.schema.json#/$defs/fidelity"
+        }
+      }
+    }
+  }
+}

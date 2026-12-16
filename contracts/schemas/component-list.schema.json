@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/component-list.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "contractsVersion",
+    "worker",
+    "publishedAt",
+    "components"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "component-list/0.17.0"
+      ]
+    },
+    "contractsVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "worker": {
+      "$ref": "common.schema.json#/$defs/worker"
+    },
+    "publishedAt": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "components": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "name",
+        "role",
+        "title",
+        "repository",
+        "commit",
+        "calledBy"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "role": {
+          "enum": [
+            "component",
+            "renderer",
+            "shared-tool",
+            "tool"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kind": {
+          "enum": [
+            "real",
+            "stand-in",
+            "demo-only"
+          ]
+        },
+        "does": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.+-]+)?$"
+        },
+        "descriptor": {
+          "$ref": "component.schema.json"
+        },
+        "renders": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/mediaType"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "implementation": {
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "perRender": {
+          "type": "object",
+          "properties": {
+            "cost": {
+              "$ref": "common.schema.json#/$defs/money"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "calledBy": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "required": [
+              "scenario",
+              "beat"
+            ],
+            "properties": {
+              "scenario": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "beat": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "call": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "component"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "descriptor",
+              "kind"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "renders"
+                  ]
+                },
+                {
+                  "required": [
+                    "implementation"
+                  ]
+                },
+                {
+                  "required": [
+                    "perRender"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "descriptor"
+                  ]
+                },
+                {
+                  "required": [
+                    "kind"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "renderer"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "renders"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "renders"
+                  ]
+                },
+                {
+                  "required": [
+                    "implementation"
+                  ]
+                },
+                {
+                  "required": [
+                    "perRender"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

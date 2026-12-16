@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CampaignLab/campaign-hub/blob/main/contracts/schemas/preparation-job-report.schema.json",
+  "type": "object",
+  "required": [
+    "format",
+    "jobId",
+    "state",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        "preparation-job-report/0.6.0",
+        "preparation-job-report/0.9.0",
+        "preparation-job-report/0.10.0"
+      ]
+    },
+    "jobId": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "state": {
+      "enum": [
+        "preparing",
+        "uploading",
+        "failed"
+      ]
+    },
+    "at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/money"
+    },
+    "error": {
+      "$ref": "preparation-job.schema.json#/$defs/error"
+    },
+    "handTasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/foundTask"
+      }
+    },
+    "note": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/plainText"
+        },
+        {
+          "type": "string",
+          "maxLength": 500
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "state": {
+        "const": "failed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "error"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "error"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "preparation-job-report/0.6.0"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "handTasks"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "preparing",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "handTasks"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "enum": [
+              "preparation-job-report/0.6.0",
+              "preparation-job-report/0.9.0"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "handTasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "const": "failed"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "foundTask": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "hand-task.schema.json"
+        }
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "declined",
+                "missing",
+                "failed"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
